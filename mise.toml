@@ -1,9 +1,9 @@
 [tools]
-rust = { version = "1.99.1", components = "rustfmt,clippy,llvm-tools" }
-"aqua:taiki-e/cargo-llvm-cov" = "0.9.1"
-node = "26.13.0"
-"npm:oxlint" = "1.93.0"
-oxfmt = "0.75.0"
+rust = { version = "1.100.1", components = "rustfmt,clippy,llvm-tools" }
+"aqua:taiki-e/cargo-llvm-cov" = "0.9.3"
+node = "26.14.0"
+"npm:oxlint" = "1.96.0"
+oxfmt = "0.81.0"
 
 [tasks.install]
 description = "Fetch the crate dependencies pinned in Cargo.lock"
