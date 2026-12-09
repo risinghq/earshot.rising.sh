@@ -19,7 +19,7 @@
   "dependencies": {
     "@solidjs/web": "2.0.4",
     "drizzle-orm": "^1.0.0-rc.6",
-    "hono": "4.13.23",
+    "hono": "5.0.0",
     "solid-js": "2.0.4",
     "valibot": "1.6.0"
   },
