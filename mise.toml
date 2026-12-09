@@ -4,6 +4,7 @@ rust = { version = "1.100.1", components = "rustfmt,clippy,llvm-tools" }
 node = "26.14.0"
 "npm:oxlint" = "1.96.0"
 oxfmt = "0.81.0"
+"github:leostera/cargo-gc" = "0.2"
 
 [tasks.install]
 description = "Fetch the crate dependencies pinned in Cargo.lock"
@@ -17,7 +18,7 @@ depends = ["lint:*"]
 description = "Check rustfmt formatting and run clippy with warnings denied"
 run = [
   "cargo fmt --check",
-  "cargo clippy --locked --all-targets -- -D warnings",
+  "cargo gc clippy --locked --all-targets -- -D warnings",
 ]
 
 [tasks."lint:docs"]
@@ -27,18 +28,18 @@ run = "oxfmt --check ."
 [tasks.fix]
 description = "Apply safe clippy fixes and format Rust, Markdown, YAML and JSON"
 run = [
-  "cargo clippy --locked --all-targets --fix --allow-dirty --allow-staged",
+  "cargo gc clippy --locked --all-targets --fix --allow-dirty --allow-staged",
   "cargo fmt",
   "oxfmt .",
 ]
 
 [tasks.test]
 description = "Run the offline test suite"
-run = "cargo test --locked"
+run = "cargo gc test --locked"
 
 [tasks.build]
 description = "Build the optimized binary at target/release/music-stats"
-run = "cargo build --release --locked"
+run = "cargo gc build --release --locked"
 
 [tasks.check]
 description = "Run every check CI runs: lint, test and build"
@@ -46,7 +47,7 @@ depends = ["lint", "test", "build"]
 
 [tasks.start]
 description = "Run music-stats from this checkout with the settings in .env"
-run = "cargo run --release --locked"
+run = "cargo gc run --release --locked"
 
 [tasks.coverage]
 description = "Write test coverage to lcov.info"
