@@ -1,0 +1,197 @@
+/* An answer is a key on a ledge: it sinks when pressed and stays down once
+   picked. */
+.choice {
+  align-items: center;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--line);
+  color: var(--ink);
+  display: flex;
+  font-weight: var(--weight-strong);
+  gap: 14px;
+  justify-content: flex-start;
+  min-height: 64px;
+  padding: 8px 14px;
+  position: relative;
+  text-align: left;
+  width: 100%;
+}
+.choice:hover {
+  background: var(--surface);
+}
+.choice:not([disabled]):active {
+  box-shadow: 0 0 0 var(--line);
+  transform: translateY(4px);
+}
+.choice-key {
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: 9px;
+  color: var(--ink-2);
+  display: inline-flex;
+  flex: none;
+  font-size: 14px;
+  font-weight: var(--weight-heavy);
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+.choice-label {
+  display: grid;
+  min-width: 0;
+}
+.choice-title {
+  font-size: 17px;
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.choice-artist {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: var(--weight-regular);
+}
+#round[data-phase="question"] .choices .choice {
+  animation: choice-in 200ms var(--ease) backwards;
+}
+#round[data-phase="question"] .choices .choice:nth-child(2) {
+  animation-delay: 20ms;
+}
+#round[data-phase="question"] .choices .choice:nth-child(3) {
+  animation-delay: 40ms;
+}
+#round[data-phase="question"] .choices .choice:nth-child(4) {
+  animation-delay: 60ms;
+}
+@keyframes choice-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.choice.is-picked {
+  background: var(--accent-2);
+  border-color: var(--accent-7);
+  box-shadow: 0 0 0 var(--line);
+  transform: translateY(4px);
+}
+.choices.is-locked .choice,
+.choice[disabled] {
+  cursor: default;
+}
+.choice[disabled] {
+  opacity: 1;
+}
+.choice-mark {
+  background: var(--right);
+  border-radius: 50%;
+  fill: #fff;
+  flex: none;
+  height: 32px;
+  padding: 7px;
+  width: 32px;
+}
+.is-wrong .choice-mark {
+  background: var(--wrong);
+  padding: 8px;
+}
+/* The pick tag sits on the card's top border, so it takes no width from the
+   title: a title that wrapped would move every option below it. */
+.choice-you {
+  background: var(--bg);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: var(--weight-heavy);
+  line-height: 18px;
+  padding: 0 8px;
+  position: absolute;
+  right: 16px;
+  top: -10px;
+}
+.burst {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.burst i {
+  animation: burst-out 620ms var(--ease) forwards;
+  background: var(--right);
+  border-radius: 50%;
+  height: 6px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  width: 6px;
+}
+.burst i:nth-child(1) {
+  --bx: -52px;
+  --by: -34px;
+}
+.burst i:nth-child(2) {
+  --bx: -18px;
+  --by: -48px;
+}
+.burst i:nth-child(3) {
+  --bx: 16px;
+  --by: -44px;
+}
+.burst i:nth-child(4) {
+  --bx: 50px;
+  --by: -26px;
+}
+.burst i:nth-child(5) {
+  --bx: -56px;
+  --by: 26px;
+}
+.burst i:nth-child(6) {
+  --bx: -20px;
+  --by: 44px;
+}
+.burst i:nth-child(7) {
+  --bx: 18px;
+  --by: 48px;
+}
+.burst i:nth-child(8) {
+  --bx: 54px;
+  --by: 30px;
+}
+@keyframes burst-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by)))
+      scale(0.4);
+  }
+}
+.reveal-typed {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-top: 20px;
+}
+.reveal-typed > div {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+}
+.reveal-typed dt {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: var(--weight-strong);
+}
+.reveal-typed dd {
+  font-size: 17px;
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+.streak {
+  color: var(--accent-text);
+  font-weight: var(--weight-strong);
+  margin: 0;
+}

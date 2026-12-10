@@ -1,0 +1,57 @@
+/* The game bar's segment for the revealed round is the countdown to the
+   next one: it fills in the verdict's colour over --next-ms. */
+.seg[data-reveal] {
+  background: var(--seg-tint);
+  overflow: hidden;
+  position: relative;
+}
+.seg[data-reveal]::after {
+  animation: seg-fill var(--next-ms, 5000ms) linear forwards;
+  background: var(--seg-ink);
+  content: "";
+  inset: 0;
+  position: absolute;
+  transform-origin: left;
+}
+.seg[data-reveal="right"] {
+  --seg-ink: var(--right);
+  --seg-tint: var(--right-tint);
+}
+.seg[data-reveal="wrong"] {
+  --seg-ink: var(--wrong);
+  --seg-tint: var(--wrong-tint);
+}
+@keyframes seg-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg[data-reveal]::after {
+    animation: none;
+  }
+}
+.round-said {
+  color: var(--wrong);
+}
+.round-who {
+  align-items: center;
+  color: var(--ink-2);
+  display: flex;
+  font-size: 12px;
+  font-weight: var(--weight-strong);
+  gap: 6px;
+  grid-column: 2;
+  min-width: 0;
+}
+.round-who .mono-stack > .mono {
+  --s: 16px;
+  font-size: 0;
+}
+.round-points.is-wrong .choice-mark {
+  background: var(--wrong-tint);
+  fill: var(--wrong);
+}

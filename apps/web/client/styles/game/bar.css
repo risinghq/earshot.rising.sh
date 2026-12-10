@@ -1,0 +1,108 @@
+/* The game. A phone stacks bar, stage, question and answers, with the answers
+   at thumb height; from 900px the stage takes a fixed left column and the
+   question sits beside it. */
+.game-bar,
+.results-head {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  min-height: 56px;
+  padding: 8px 16px 8px 6px;
+}
+:is(.game-quit, .results-quit) {
+  align-items: center;
+  border-radius: 12px;
+  color: var(--ink-2);
+  display: inline-flex;
+  flex: none;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+:is(.game-quit, .results-quit) svg {
+  fill: currentColor;
+  height: 24px;
+  width: 24px;
+}
+:is(.game-quit, .results-quit):hover {
+  color: var(--ink);
+}
+.game-progress {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.seg {
+  background: var(--surface-2);
+  border-radius: 4px;
+  flex: 1;
+  height: 8px;
+  transition: background-color var(--duration-base) var(--ease);
+}
+.seg.is-right {
+  background: var(--right);
+}
+.seg.is-wrong {
+  background: var(--wrong);
+}
+.seg.is-current {
+  background: var(--accent);
+}
+#game:has(.player.is-loading, .needs-click) .seg.is-current {
+  background: var(--accent-tint);
+}
+.game-side {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+.game-streak {
+  align-items: center;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  color: var(--on-accent);
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: var(--weight-heavy);
+  height: 28px;
+  padding: 0 10px;
+  position: absolute;
+  right: 16px;
+  top: 60px;
+  z-index: 2;
+}
+#game:has(.player.is-reveal, .needs-click) .game-streak {
+  display: none;
+}
+.game-score {
+  font-size: 18px;
+  font-weight: var(--weight-heavy);
+  min-width: 56px;
+  text-align: right;
+}
+.in-game .shell {
+  gap: 0;
+  padding-block: 0;
+}
+#game {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  position: relative;
+}
+#round {
+  animation: round-in 240ms var(--ease);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+@keyframes round-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -2,5 +2,12 @@
 @import "./shell.css";
 @import "./hub.css";
 @import "./artist.css";
-@import "./pages.css";
+@import "./pages/inputs.css";
+@import "./pages/stage.css";
+@import "./pages/profile.css";
+@import "./pages/top-lists.css";
+@import "./pages/friends.css";
+@import "./pages/groups.css";
+@import "./pages/settings.css";
+@import "./pages/link.css";
 @import "./board.css";

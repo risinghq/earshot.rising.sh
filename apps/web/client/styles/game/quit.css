@@ -1,0 +1,23 @@
+/* One small quit confirmation: the safe action is primary, leaving is
+   quiet. */
+.quit-dialog {
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+  color: var(--fg);
+  margin: auto;
+  max-width: min(22rem, calc(100vw - var(--space-8)));
+  padding: var(--space-6);
+}
+.quit-dialog::backdrop {
+  background: oklch(from var(--shadow-color) l c h / 0.4);
+}
+.quit-dialog h2 {
+  margin-bottom: var(--space-1);
+}
+.quit-actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}

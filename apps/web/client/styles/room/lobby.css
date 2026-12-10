@@ -1,0 +1,248 @@
+/* The lobby. */
+.room-lobby {
+  display: grid;
+  gap: 16px;
+  padding: 8px 0 120px;
+}
+.room-lobby-main,
+.room-lobby-side {
+  display: grid;
+  gap: 16px;
+}
+.room-sound {
+  align-items: center;
+  background: var(--accent-tint);
+  border-radius: 20px;
+  color: var(--ink);
+  display: grid;
+  font-size: 14px;
+  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 14px;
+}
+.room-sound-icon {
+  align-items: center;
+  background: var(--accent);
+  border-radius: 50%;
+  color: var(--on-accent);
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+.room-sound-on {
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--accent-press);
+  color: var(--on-accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--weight-heavy);
+  grid-column: 1 / -1;
+  height: 44px;
+  padding: 0 14px;
+}
+.room-players-head {
+  align-items: baseline;
+  display: flex;
+  font-size: 22px;
+  font-weight: var(--weight-heavy);
+  justify-content: space-between;
+  letter-spacing: -0.02em;
+  padding: 0 4px 10px;
+}
+.room-players-head small {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: var(--weight-heavy);
+}
+
+/* A list card keeps its rows inset, so the last row never meets the edge. */
+:is(.room-people, .room .board-rows, .room .round-rows) {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  list-style: none;
+  margin: 0;
+  overflow: visible;
+  padding: 6px 6px 8px;
+}
+.room :is(.board-rows, .round-rows) li + li {
+  border-top: 0;
+}
+.room :is(.board-rows, .round-rows) li {
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+.room-people li {
+  align-items: center;
+  border-radius: 14px;
+  display: flex;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 10px;
+}
+.room-people li.is-you {
+  background: var(--accent-tint);
+}
+.room-people li[data-away] > :not(.room-tags) {
+  opacity: 0.55;
+}
+.room-person {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.room-person b {
+  align-items: center;
+  display: flex;
+  font-size: 17px;
+  font-weight: var(--weight-strong);
+  gap: 6px;
+  min-width: 0;
+}
+.room-person small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.room-tags {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.room-tag {
+  align-items: center;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  flex: none;
+  font-size: 12px;
+  font-weight: var(--weight-heavy);
+  gap: 5px;
+  height: var(--tag-h);
+  padding: 0 8px;
+}
+.room-tag.is-you {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.room-tag.is-host {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.room-tag.is-away {
+  border: 1.5px dashed var(--press);
+  color: var(--ink-3);
+}
+.room-tag.is-away::before {
+  background: currentColor;
+  border-radius: 50%;
+  content: "";
+  height: 5px;
+  width: 5px;
+}
+.room-people li.room-seats {
+  border-top: 1.5px solid var(--surface-2);
+  border-radius: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  margin-top: 6px;
+  min-height: 52px;
+}
+.room-seat-list {
+  display: flex;
+}
+.room-seat {
+  border: 1.5px dashed var(--press);
+  border-radius: 50%;
+  font-size: 0;
+  height: 26px;
+  margin-right: -6px;
+  width: 26px;
+}
+.room-tv {
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  display: flex;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+.room-tv > span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.room-tv strong {
+  font-size: 15px;
+  font-weight: var(--weight-heavy);
+}
+.room-tv small {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.room-tv > svg:last-child {
+  color: var(--ink-3);
+}
+.room-actions {
+  align-items: center;
+}
+.room .results-actions > a {
+  flex: 1;
+  padding-inline: 12px;
+}
+.room .results-actions .pill {
+  white-space: nowrap;
+}
+.room .choice-you .is-wide {
+  display: inline;
+}
+.room-wait {
+  align-items: center;
+  color: var(--ink-2);
+  display: flex;
+  font-size: 15px;
+  gap: 10px;
+  min-height: 56px;
+}
+.room-wait[hidden] {
+  display: none;
+}
+.room-wait strong {
+  color: var(--ink);
+}
+.room-wait-text {
+  flex: 1;
+}
+.room-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.room-dots i {
+  animation: room-dot 1.2s var(--ease) infinite;
+  background: var(--ink-3);
+  border-radius: 50%;
+  height: 6px;
+  width: 6px;
+}
+.room-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.room-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes room-dot {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-dots i {
+    animation: none;
+  }
+}

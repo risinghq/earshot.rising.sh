@@ -1,0 +1,110 @@
+/* The invite: the room's dark card, on the join and the lobby. */
+.room-invite {
+  background: var(--stage);
+  border-radius: 28px;
+  color: var(--stage-ink);
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+.room-invite .mosaic {
+  --r: 14px;
+  --s: 64px;
+}
+.room-invite-top {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+.room-invite-head {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.room-invite-title {
+  font-size: 24px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.room-invite-sub {
+  color: var(--stage-ink-2);
+  font-size: 15px;
+}
+.room-code-row {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.room-code {
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--code-ls);
+  line-height: 1;
+}
+.room-share {
+  display: flex;
+  gap: 8px;
+}
+.room-share input.room-link {
+  appearance: none;
+  background: var(--stage-2);
+  border: 0;
+  border-radius: 14px;
+  color: var(--stage-ink);
+  flex: 1;
+  font: 14px/48px var(--font-mono);
+  height: 48px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: auto;
+}
+input.room-link:focus-visible {
+  box-shadow: var(--focus);
+  outline: 0;
+}
+:is(.room-copy, .room-share-native) {
+  align-items: center;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  font-weight: var(--weight-heavy);
+  gap: 6px;
+  height: 48px;
+  padding: 0 16px;
+}
+.room-copy {
+  background: var(--stage-ink);
+  box-shadow: 0 3px 0 var(--stage-ink-2);
+  color: var(--stage);
+}
+.room-copy svg {
+  display: none;
+}
+.room-share-native {
+  background: var(--accent);
+  box-shadow: 0 3px 0 var(--accent-press);
+  color: var(--on-accent);
+}
+:is(.room-copy, .room-share-native, .room-tv, .room-sound-icon) svg {
+  fill: none;
+  flex: none;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+  width: 18px;
+}
+.room-sound-icon .is-solid {
+  fill: currentColor;
+  stroke: none;
+}

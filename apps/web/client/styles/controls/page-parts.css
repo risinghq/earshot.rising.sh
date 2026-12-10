@@ -1,0 +1,178 @@
+/* Small page parts shared by the board, groups, profile and admin pages. */
+.display {
+  font-size: var(--text-display);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.lede {
+  color: var(--ink-2);
+  font-size: var(--text-base);
+}
+.back {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  justify-self: start;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.inline-form {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+.good {
+  color: var(--good);
+}
+.accent {
+  color: var(--accent-text);
+}
+.rows .avatar {
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+.hits {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.report {
+  font-size: var(--text-sm);
+}
+.report summary {
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.track-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.track-edit input[name="answer_title"] {
+  width: 14rem;
+}
+.cover-tile {
+  background: var(--fill);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+}
+.cover-tile img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity var(--duration-base) var(--ease);
+  width: 100%;
+}
+.cover-tile img.is-loading {
+  opacity: 0;
+}
+@media (max-width: 1023px) {
+  input:is([type="text"], [type="search"], [type="number"]),
+  input:not([type]),
+  textarea,
+  select {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 640px) {
+  .shell {
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+  input:is([type="text"], [type="search"]),
+  input:not([type]) {
+    width: 100%;
+  }
+  .track-edit > * {
+    flex: 1 1 100%;
+  }
+}
+.start-card .hint {
+  color: var(--ink-3);
+  font-size: 14px;
+  margin: 0;
+}
+.start-go .hint {
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: pretty;
+}
+.reveal-choices .choice:not(.is-right, .is-wrong) {
+  opacity: 0.45;
+}
+.reveal-choices .choice.is-right {
+  background: var(--right-tint);
+  border-color: var(--right);
+  box-shadow: none;
+  color: var(--right-ink);
+}
+.reveal-choices .choice.is-right:has(.choice-you) {
+  box-shadow: 0 4px 0 var(--right);
+}
+.reveal-choices .choice.is-wrong {
+  animation: shake 320ms var(--ease);
+  background: var(--wrong-tint);
+  border-color: var(--wrong);
+  box-shadow: 0 4px 0 var(--wrong);
+  color: var(--wrong-ink);
+}
+.reveal-choices :is(.is-right, .is-wrong) .choice-artist {
+  color: inherit;
+  opacity: 0.8;
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+.mono-stack:empty {
+  display: none;
+}
+@media (min-width: 900px) {
+  .reveal-choices {
+    padding: 0;
+  }
+}
+.tv-link {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: calc(40 * var(--u));
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: calc(8 * var(--u));
+}
+:is(.track-row, .report) > summary::after {
+  background: currentColor;
+  content: "";
+  flex: none;
+  height: 12px;
+  margin-left: auto;
+  mask: var(--select-chevron) center / contain no-repeat;
+  width: 12px;
+}
+:is(.track-row, .report)[open] > summary::after {
+  transform: rotate(180deg);
+}
+:is(.track-row, .report) > summary::after {
+  transition: transform var(--duration-fast) var(--ease);
+}
+.report > summary {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  list-style: none;
+}
+.report > summary::-webkit-details-marker {
+  display: none;
+}

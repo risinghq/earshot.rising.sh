@@ -1,0 +1,216 @@
+/* Calm cards for friends, groups and settings. */
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.card.is-pad {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.people {
+  display: grid;
+  gap: 10px;
+}
+.people > header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+}
+.people > header h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.people > header .count {
+  color: var(--ink-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+.people .card > ul,
+.people .card > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.prow.is-request .btn {
+  flex: 1;
+}
+.prow.is-request .btn.is-primary {
+  box-shadow: 0 3px 0 var(--accent-press);
+}
+.prow.is-request .btn:not(.is-primary) {
+  box-shadow: 0 3px 0 var(--line);
+}
+.prow.is-sent .btn {
+  margin-right: 6px;
+}
+@media (min-width: 900px) {
+  .card {
+    border-radius: 24px;
+  }
+  .card.is-pad {
+    padding: 24px;
+  }
+  .people {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 24px;
+    gap: 0;
+    overflow: hidden;
+  }
+  .people > header {
+    padding: 22px 22px 12px;
+  }
+  .people > header h2 {
+    font-size: 20px;
+  }
+  .people > .card {
+    border: 0;
+    border-radius: 0;
+    border-top: 1.5px solid var(--surface-2);
+    padding: 0 8px;
+  }
+  .prow.is-request .btn {
+    height: 42px;
+  }
+  .prow .mono {
+    --s: 44px;
+  }
+}
+.form-error {
+  color: var(--wrong-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.field-line > .field-wrap,
+.field-line > .field {
+  min-width: 0;
+}
+.field-wrap > .prefix + .field {
+  padding-left: 40px;
+}
+.link-card .field {
+  border-color: var(--accent);
+}
+@media (max-width: 899px) {
+  .head > .sub-switch {
+    order: -1;
+  }
+}
+.friends.is-alone .empty-card {
+  max-width: none;
+}
+.empty-card > .field {
+  background: var(--surface-2);
+  border-color: var(--surface-2);
+  margin-top: 6px;
+}
+.circles > .ghost {
+  --s: 56px;
+  aspect-ratio: 1;
+  background: var(--surface);
+  border: 2px dashed var(--press);
+  border-radius: 50%;
+  width: var(--s);
+}
+
+.empty-card {
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 28px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin-inline: auto;
+  max-width: 440px;
+  padding: 28px 20px 20px;
+  text-align: center;
+  width: 100%;
+}
+.empty-card h1,
+.empty-card h2 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-top: 6px;
+}
+.empty-card p {
+  color: var(--ink-2);
+  font-size: 15px;
+  max-width: 290px;
+}
+.empty-card .btn {
+  margin-top: 10px;
+}
+.sign-in-buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  width: 100%;
+}
+.sign-in-buttons .btn {
+  margin-top: 0;
+}
+.sign-in-buttons svg {
+  height: 20px;
+  width: 20px;
+}
+.empty-card .after {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.circles {
+  display: flex;
+}
+.circles > * {
+  --s: 56px;
+  border: 3px solid var(--surface);
+  box-sizing: content-box;
+  margin-left: -14px;
+}
+.circles > :first-child {
+  margin-left: 0;
+}
+.circles .plus {
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--accent);
+  border-radius: 50%;
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  width: var(--s);
+}
+.circles .plus svg {
+  fill: none;
+  height: 24px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+  width: 24px;
+}
+.signed-out {
+  align-content: center;
+  display: grid;
+  min-height: 60vh;
+}
+.group-card .mosaic {
+  --r: 12px;
+  --s: 64px;
+}
+@media (min-width: 900px) {
+  .group-card .mosaic {
+    --r: 16px;
+    aspect-ratio: auto;
+    height: 180px;
+    width: 100%;
+  }
+  .group-card .mono-stack > .mono {
+    --s: 28px;
+  }
+}

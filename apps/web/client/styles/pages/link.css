@@ -1,0 +1,46 @@
+/* The friend link landing: the owner's monogram on the stage. */
+.landing {
+  background: var(--stage);
+  border-radius: 32px;
+  color: var(--stage-ink);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin-inline: auto;
+  max-width: 480px;
+  padding: 32px 20px 20px;
+  text-align: center;
+  width: 100%;
+}
+.landing h1 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.landing p {
+  color: var(--stage-ink-2);
+  font-size: 15px;
+  max-width: 340px;
+}
+.landing form {
+  display: grid;
+  margin-top: 14px;
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .landing {
+    padding: 40px 32px 28px;
+  }
+  .landing h1 {
+    font-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

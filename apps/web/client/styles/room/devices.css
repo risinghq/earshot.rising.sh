@@ -1,0 +1,107 @@
+/* The Devices sheet and the screen a device shows once its seat moved. */
+dialog.room-sheet {
+  display: none;
+  gap: 12px;
+}
+dialog.room-sheet[open] {
+  display: grid;
+}
+.room-dev-item {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+.room-dev-item h3 {
+  font-size: 17px;
+  margin: 0;
+}
+.room-dev-item p {
+  color: var(--ink-2);
+  font-size: 14px;
+  margin: 0;
+}
+.room-dev-item svg {
+  fill: none;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+  width: 20px;
+}
+.room-dev-item.is-move {
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+.room-dev-item.is-move > :not(.room-dev-qr, .room-dev-text) {
+  grid-column: 1 / -1;
+}
+.room-dev-qr {
+  background: #fff;
+  border-radius: 12px;
+  height: 112px;
+  padding: 6px;
+  width: 112px;
+}
+.room-dev-text {
+  align-content: center;
+  display: grid;
+  gap: 6px;
+}
+.room-dev-item .room-seat-warn {
+  align-items: center;
+  background: var(--wrong-tint);
+  border-radius: 12px;
+  color: var(--wrong-ink);
+  display: flex;
+  font-weight: var(--weight-heavy);
+  gap: 10px;
+  padding: 10px 12px;
+}
+.room-seat-warn svg {
+  flex: none;
+}
+.room-away {
+  background: var(--stage);
+  border-radius: 32px;
+  color: var(--stage-ink);
+  margin: 24px auto;
+  max-width: 520px;
+  padding: 32px;
+  text-align: center;
+}
+.room-away[hidden] {
+  display: none;
+}
+.room-away-card {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.room-away h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.room-away p {
+  color: var(--stage-ink-2);
+  margin: 0;
+}
+.room-away-icon {
+  background: var(--stage-2);
+  border-radius: 50%;
+  display: grid;
+  height: 72px;
+  place-items: center;
+  width: 72px;
+}
+.room-away-icon svg {
+  fill: none;
+  height: 32px;
+  stroke: currentColor;
+  stroke-width: 2;
+  width: 32px;
+}
+.room-away .room-away-note {
+  font-size: 13px;
+}

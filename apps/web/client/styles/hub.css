@@ -152,7 +152,7 @@ fieldset legend,
   border-radius: 12px;
   display: grid;
   flex: none;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   height: 72px;
   overflow: hidden;
   width: 72px;
@@ -169,7 +169,7 @@ fieldset legend,
 .genre-art.is-blank {
   color: var(--ink-3);
   place-items: center;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 .genre-art.is-blank .sound-mark {
   fill: currentColor;
@@ -271,7 +271,7 @@ fieldset legend,
     align-items: end;
     display: grid;
     gap: 48px;
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     padding-top: 40px;
   }
   .hub-intro {

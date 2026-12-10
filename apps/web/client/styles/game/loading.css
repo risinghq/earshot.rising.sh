@@ -1,0 +1,115 @@
+/* Loading: the ring spins an arc where the timer will run, the answers show
+   as a skeleton, and the timer waits for sound. */
+.player.is-loading :is(.player-top, .player-toggle, .player-foot) {
+  display: none;
+}
+.player.is-loading .player-ring {
+  background: var(--stage-2);
+}
+.player.is-loading .player-ring::after {
+  animation: player-spin 900ms linear infinite;
+  background: conic-gradient(var(--stage-ink-2) 60deg, transparent 0);
+  border-radius: 50%;
+  content: "";
+  inset: 0;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 0);
+  position: absolute;
+}
+@keyframes player-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+.player.is-loading .player-loading {
+  display: block;
+  font-size: 14px;
+  font-weight: var(--weight-heavy);
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+.player.is-loading .player-wave i {
+  animation: none;
+  background: var(--stage-ink-2);
+  height: 4px;
+  opacity: 0.3;
+  transform: none;
+}
+.player.is-loading .player-wait {
+  align-self: end;
+  color: var(--stage-ink-2);
+  display: block;
+  font-size: 14px;
+  grid-column: 2;
+  grid-row: 3;
+  margin-top: 8px;
+}
+#round:has(.player.is-loading) .round-title {
+  background: var(--surface-2);
+  border-radius: 6px;
+  color: transparent;
+  height: 22px;
+  margin-left: 4px;
+  padding: 0;
+  margin-bottom: 4px;
+  margin-top: auto;
+  width: 200px;
+}
+#round:has(.player.is-loading) .choice {
+  background: transparent;
+  border-color: var(--surface-2);
+  box-shadow: none;
+}
+#round:has(.player.is-loading)
+  .choice
+  :is(.choice-key, .choice-title, .choice-artist) {
+  background: var(--surface-2);
+  border-radius: 6px;
+  color: transparent;
+}
+#round:has(.player.is-loading) .choice :is(.choice-title, .choice-artist) {
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  width: 62%;
+}
+#round:has(.player.is-loading) .choice .choice-artist {
+  height: 10px;
+  margin-top: 8px;
+  width: 40%;
+}
+
+/* Blocked autoplay: the button asks for a tap, nothing else moves. */
+.player:has(.needs-click) .player-ring {
+  background: var(--stage-2);
+}
+.player-toggle.needs-click {
+  box-shadow:
+    0 5px 0 var(--accent-press),
+    0 0 0 10px rgba(59, 56, 240, 0.28);
+}
+.player:has(.needs-click) .player-hint {
+  align-self: end;
+  color: var(--stage-ink-2);
+  display: grid;
+  font-size: 14px;
+  gap: 4px;
+  grid-column: 2;
+  grid-row: 2 / 4;
+  margin-top: 8px;
+}
+.player:has(.needs-click) .player-hint b {
+  color: var(--stage-ink);
+  font-size: 20px;
+  font-weight: var(--weight-heavy);
+}
+.player:has(.needs-click)
+  :is(.player-wave, .player-foot, .player-wait, .player-ask) {
+  display: none;
+}
+#round:has(.needs-click) :is(.choices, .guess) {
+  opacity: 0.4;
+}
+#round:has(.needs-click) .round-title {
+  color: var(--ink-3);
+}

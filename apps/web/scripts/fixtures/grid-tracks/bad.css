@@ -1,0 +1,24 @@
+/* Every column declaration here must be caught. */
+.a {
+  grid-template-columns: 1fr 1fr;
+}
+.b {
+  grid-template-columns: auto 1fr auto;
+}
+.c {
+  grid-template-columns: repeat(3, 1fr);
+}
+.d {
+  grid-template-columns: minmax(0, 1fr) 2fr;
+}
+.e {
+  grid-auto-columns: 1.15fr;
+}
+.f {
+  --cols: 40px 1fr 120px;
+}
+@media (min-width: 900px) {
+  .g {
+    grid-template-columns: 1fr;
+  }
+}

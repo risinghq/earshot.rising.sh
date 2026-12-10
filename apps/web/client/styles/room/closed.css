@@ -1,0 +1,59 @@
+/* The closed and full panels. */
+.room-closed {
+  display: grid;
+  min-height: 70vh;
+  place-items: center;
+}
+.room-closed-card {
+  background: var(--stage);
+  border-radius: 28px;
+  color: var(--stage-ink);
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  max-width: 480px;
+  padding: 20px;
+  text-align: center;
+  width: 100%;
+}
+.room-closed-code {
+  display: flex;
+  gap: 6px;
+}
+.room-closed-code span {
+  background: var(--stage-2);
+  border-radius: 8px;
+  color: var(--stage-ink-2);
+  display: grid;
+  font-size: 20px;
+  font-weight: var(--weight-heavy);
+  height: 44px;
+  place-items: center;
+  width: 36px;
+}
+.room-closed-seats > .mono {
+  --s: 32px;
+  border-color: var(--stage);
+}
+.room-closed-title {
+  font-size: 30px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.room-closed-text {
+  color: var(--stage-ink-2);
+}
+.room-closed-card form {
+  width: 100%;
+}
+.room-closed-back {
+  background: var(--stage-2);
+  border-color: var(--stage-2);
+  box-shadow: none;
+  color: var(--stage-ink);
+}
+.room-closed-back:hover {
+  background: var(--stage-2);
+  color: var(--stage-ink);
+}
