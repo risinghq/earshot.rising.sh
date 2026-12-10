@@ -13,7 +13,8 @@ import {
 import { alias } from "drizzle-orm/sqlite-core";
 import type { SignedInUser } from "../platform/session";
 import { database, t, type Db } from "../platform/db";
-import { incomingRequests, isFriend, PeopleSwitch } from "./friends";
+import { incomingRequests, isFriend } from "./friends";
+import { PeopleSwitch } from "./friends-page";
 import { groupPlaylist } from "./blend";
 import { youtubePlaylistUrl, type PartyTrack } from "./party-blend";
 import { memberOnly } from "../account/sign-in";
