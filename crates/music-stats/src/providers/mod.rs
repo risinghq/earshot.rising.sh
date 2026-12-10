@@ -1,3 +1,4 @@
+pub mod google_cookie;
 pub mod lastfm;
 pub mod types;
 pub mod youtube;

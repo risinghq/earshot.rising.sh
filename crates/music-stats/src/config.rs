@@ -2,12 +2,14 @@ use crate::errors::Error;
 use crate::output::upload;
 use chrono_tz::Tz;
 use std::collections::HashMap;
+use std::path::PathBuf;
 
 #[derive(Debug)]
 pub struct Config {
     pub gist: Option<GistConfig>,
     pub upload: Option<UploadConfig>,
     pub provider: Provider,
+    pub youtube_cookie_out: Option<PathBuf>,
     pub timezone: Tz,
     pub days: u64,
     pub top_n: usize,
@@ -57,6 +59,14 @@ impl Provider {
             _ => None,
         }
     }
+
+    pub fn set_youtube_cookie(&mut self, cookie: String) {
+        match self {
+            Provider::YouTube(stored) => *stored = cookie,
+            Provider::Both { youtube_cookie, .. } => *youtube_cookie = cookie,
+            Provider::LastFm(_) => {}
+        }
+    }
 }
 
 pub fn load() -> Result<Config, Error> {
@@ -81,6 +91,7 @@ pub fn load_from(env: &HashMap<String, String>) -> Result<Config, Error> {
         gist,
         upload,
         provider,
+        youtube_cookie_out: lookup_env(env, "YOUTUBE_COOKIE_OUT").map(PathBuf::from),
         timezone,
         days,
         top_n,

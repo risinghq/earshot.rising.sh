@@ -38,6 +38,10 @@ pub enum Error {
         status: u16,
         cause: String,
     },
+    CookieOut {
+        path: String,
+        source: std::io::Error,
+    },
 }
 
 impl fmt::Display for Error {
@@ -100,6 +104,13 @@ impl fmt::Display for Error {
             }
             Error::Upload { url, status, cause } => {
                 write!(f, "Upload to {} failed (status {}): {}", url, status, cause)
+            }
+            Error::CookieOut { path, source } => {
+                write!(
+                    f,
+                    "Could not write the renewed YouTube cookie to {}: {}",
+                    path, source
+                )
             }
         }
     }

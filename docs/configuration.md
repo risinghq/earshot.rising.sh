@@ -7,19 +7,20 @@ variable already set in the environment wins over the same variable in `.env`.
 
 ## Variables
 
-| Variable          | Required               | Default                     | Meaning                                                                                             |
-| ----------------- | ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------- |
-| `GIST_ID`         | with `GH_TOKEN`        |                             | ID of the Gist to update.                                                                           |
-| `GH_TOKEN`        | with `GIST_ID`         |                             | GitHub token with the Gists permission.                                                             |
-| `UPLOAD_TOKEN`    | no                     |                             | Token that lets the upload write your YouTube Music plays to the service.                           |
-| `UPLOAD_URL`      | no                     | `https://earshot.rising.sh` | Address of the service that receives the upload.                                                    |
-| `LASTFM_API_KEY`  | with `LASTFM_USERNAME` |                             | Last.fm API key.                                                                                    |
-| `LASTFM_USERNAME` | with `LASTFM_API_KEY`  |                             | Last.fm username.                                                                                   |
-| `YOUTUBE_COOKIE`  | see below              |                             | Cookie header of a signed-in YouTube Music tab.                                                     |
-| `MUSIC_STATS_TZ`  | no                     | `UTC`                       | IANA time zone name, such as `America/Lima`, that YouTube Music's "Today" and "Yesterday" refer to. |
-| `DAYS`            | no                     | `7`                         | How many days of history the Gist counts. At least 1.                                               |
-| `TOP_N`           | no                     | `5`                         | How many tracks to list. At least 1.                                                                |
-| `RUST_LOG`        | no                     | `info`                      | Log level, in the `tracing` filter syntax.                                                          |
+| Variable             | Required               | Default                     | Meaning                                                                                                            |
+| -------------------- | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `GIST_ID`            | with `GH_TOKEN`        |                             | ID of the Gist to update.                                                                                          |
+| `GH_TOKEN`           | with `GIST_ID`         |                             | GitHub token with the Gists permission.                                                                            |
+| `UPLOAD_TOKEN`       | no                     |                             | Token that lets the upload write your YouTube Music plays to the service.                                          |
+| `UPLOAD_URL`         | no                     | `https://earshot.rising.sh` | Address of the service that receives the upload.                                                                   |
+| `LASTFM_API_KEY`     | with `LASTFM_USERNAME` |                             | Last.fm API key.                                                                                                   |
+| `LASTFM_USERNAME`    | with `LASTFM_API_KEY`  |                             | Last.fm username.                                                                                                  |
+| `YOUTUBE_COOKIE`     | see below              |                             | Cookie header of a signed-in YouTube Music tab.                                                                    |
+| `YOUTUBE_COOKIE_OUT` | no                     |                             | File that receives the cookie when Google renews the session. Unset, the renewed cookie is used for this run only. |
+| `MUSIC_STATS_TZ`     | no                     | `UTC`                       | IANA time zone name, such as `America/Lima`, that YouTube Music's "Today" and "Yesterday" refer to.                |
+| `DAYS`               | no                     | `7`                         | How many days of history the Gist counts. At least 1.                                                              |
+| `TOP_N`              | no                     | `5`                         | How many tracks to list. At least 1.                                                                               |
+| `RUST_LOG`           | no                     | `info`                      | Log level, in the `tracing` filter syntax.                                                                         |
 
 At least one output must be configured: the Gist (`GIST_ID` with `GH_TOKEN`), or
 the upload (`UPLOAD_TOKEN`). Both can run in one run. The Gist and the upload
@@ -56,19 +57,20 @@ service that echoes the request cannot put your token in a log.
 failed. It exits with status 0 after writing every configured output with every
 configured provider.
 
-| Message starts with                     | Cause                                                                                                                                                           |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Missing required environment variable` | Only one of `GIST_ID` and `GH_TOKEN` is set.                                                                                                                    |
-| `No output configured`                  | Neither the Gist nor `UPLOAD_TOKEN` is set.                                                                                                                     |
-| `No music providers configured`         | No complete provider is set.                                                                                                                                    |
-| `Invalid DAYS` / `Invalid TOP_N`        | The value is not a whole number, or is 0.                                                                                                                       |
-| `Invalid MUSIC_STATS_TZ`                | The value is not an IANA time zone name.                                                                                                                        |
-| `Invalid UPLOAD_TOKEN`                  | `UPLOAD_TOKEN` is set without `YOUTUBE_COOKIE`.                                                                                                                 |
-| `All configured music providers failed` | Every provider that was fetched failed. The `error` log says why. No output was written.                                                                        |
-| `Finished without`                      | The named provider failed. The Gist, if configured, holds only the other's plays, and the upload did not run if YouTube Music failed. The `error` log says why. |
-| `Failed to update gist`                 | GitHub rejected the update. The message includes the reply.                                                                                                     |
-| `Upload to`                             | The service refused the upload. See below.                                                                                                                      |
-| `Network error accessing`               | A request did not complete, or a reply could not be read.                                                                                                       |
+| Message starts with                          | Cause                                                                                                                                                           |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Missing required environment variable`      | Only one of `GIST_ID` and `GH_TOKEN` is set.                                                                                                                    |
+| `No output configured`                       | Neither the Gist nor `UPLOAD_TOKEN` is set.                                                                                                                     |
+| `No music providers configured`              | No complete provider is set.                                                                                                                                    |
+| `Invalid DAYS` / `Invalid TOP_N`             | The value is not a whole number, or is 0.                                                                                                                       |
+| `Invalid MUSIC_STATS_TZ`                     | The value is not an IANA time zone name.                                                                                                                        |
+| `Invalid UPLOAD_TOKEN`                       | `UPLOAD_TOKEN` is set without `YOUTUBE_COOKIE`.                                                                                                                 |
+| `All configured music providers failed`      | Every provider that was fetched failed. The `error` log says why. No output was written.                                                                        |
+| `Finished without`                           | The named provider failed. The Gist, if configured, holds only the other's plays, and the upload did not run if YouTube Music failed. The `error` log says why. |
+| `Failed to update gist`                      | GitHub rejected the update. The message includes the reply.                                                                                                     |
+| `Upload to`                                  | The service refused the upload. See below.                                                                                                                      |
+| `Could not write the renewed YouTube cookie` | The file `YOUTUBE_COOKIE_OUT` names could not be written. Nothing was fetched.                                                                                  |
+| `Network error accessing`                    | A request did not complete, or a reply could not be read.                                                                                                       |
 
 An `Upload to` message ends with its cause:
 
