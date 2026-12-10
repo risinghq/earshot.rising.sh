@@ -1,6 +1,6 @@
 use chrono_tz::Tz;
 use music_stats::app::renew_youtube_cookie;
-use music_stats::config::{Config, Provider};
+use music_stats::config::{Config, LastFmConfig, Provider};
 use std::path::PathBuf;
 use wiremock::matchers::{body_string, header, method};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -8,10 +8,14 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 const COOKIE: &str = "__Secure-3PAPISID=sapisid; SID=old-sid; SIDCC=old-cc";
 
 fn config(out: PathBuf) -> Config {
+    config_for(Provider::YouTube(COOKIE.to_string()), out)
+}
+
+fn config_for(provider: Provider, out: PathBuf) -> Config {
     Config {
         gist: None,
         upload: None,
-        provider: Provider::YouTube(COOKIE.to_string()),
+        provider,
         youtube_cookie_out: Some(out),
         timezone: Tz::UTC,
         days: 7,
@@ -51,19 +55,34 @@ async fn stores_the_session_cookies_google_renews() {
         )
         .append_header("Set-Cookie", "NID=tracking; Path=/");
     let server = rotate_server(response).await;
-    let out = out_path("renews");
-    let mut config = config(out.clone());
+    let providers = [
+        ("youtube", Provider::YouTube(COOKIE.to_string())),
+        (
+            "both",
+            Provider::Both {
+                lastfm: LastFmConfig {
+                    api_key: "key".to_string(),
+                    username: "user".to_string(),
+                },
+                youtube_cookie: COOKIE.to_string(),
+            },
+        ),
+    ];
+    for (name, provider) in providers {
+        let out = out_path(name);
+        let mut config = config_for(provider, out.clone());
 
-    renew_youtube_cookie(&reqwest::Client::new(), &mut config, &server.uri())
-        .await
-        .unwrap();
+        renew_youtube_cookie(&reqwest::Client::new(), &mut config, &server.uri())
+            .await
+            .unwrap_or_else(|error| panic!("{name}: {error}"));
 
-    // Deletions and the non-session NID leave the stored cookie as it was.
-    let expected =
-        "__Secure-3PAPISID=sapisid; SID=old-sid; SIDCC=fresh-cc; __Secure-1PSIDTS=fresh-ts";
-    assert_eq!(config.provider.youtube_cookie(), Some(expected));
-    assert_eq!(std::fs::read_to_string(&out).unwrap(), expected);
-    std::fs::remove_file(out).unwrap();
+        // Deletions and the non-session NID leave the stored cookie as it was.
+        let expected =
+            "__Secure-3PAPISID=sapisid; SID=old-sid; SIDCC=fresh-cc; __Secure-1PSIDTS=fresh-ts";
+        assert_eq!(config.provider.youtube_cookie(), Some(expected), "{name}");
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), expected, "{name}");
+        std::fs::remove_file(out).unwrap();
+    }
 }
 
 #[tokio::test]
