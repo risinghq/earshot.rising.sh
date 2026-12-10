@@ -29,6 +29,18 @@ jobs:
           DAYS: ${{ vars.DAYS }}
           TOP_N: ${{ vars.TOP_N }}
 
+      # A token owned by a user cannot write an organization repository's
+      # secrets, so an organization repository stores the cookie through a
+      # GitHub App with the Secrets permission.
+      - name: Mint the GitHub App token
+        id: app
+        if: always() && vars.APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-secrets: write
+
       # The run writes the file only when Google renewed the session, and before
       # it fetches the history, so a run that fails later still stores it.
       - name: Store the renewed YouTube cookie
@@ -39,7 +51,7 @@ jobs:
             gh secret set YOUTUBE_COOKIE --repo "$GITHUB_REPOSITORY" < "$cookie"
           fi
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token || secrets.GH_TOKEN }}
 
   # GitHub disables a schedule after 60 days without repository activity;
   # enabling the workflow again resets that clock without a commit.
