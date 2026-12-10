@@ -43,8 +43,17 @@ description = "Build the optimized binary at target/release/music-stats"
 run = "cargo gc build --release --locked"
 
 [tasks.check]
-description = "Run every check CI runs: lint, test and build"
-depends = ["lint", "test", "build"]
+description = "Run the crate's lint, test and build, and the web app's browser check"
+depends = ["lint", "test", "build", "check:browser"]
+
+# Loads the web app's home page from wrangler dev in a headless Chrome and
+# fails on a failed request, a console error, an uncaught exception or
+# sideways scroll at 390px. cap verify runs it; CI has no cap and runs the
+# package scripts.
+[tasks."check:browser"]
+description = "Check the web app's home page in a headless browser"
+dir = "apps/web"
+run = "cap browser check --serve 'bun run dev --port {port}' 'http://localhost:{port}/'"
 
 [tasks.start]
 description = "Run music-stats from this checkout with the settings in .env"
