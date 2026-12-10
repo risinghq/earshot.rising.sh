@@ -858,18 +858,22 @@ Workers Paid
   and a half hours, and the back-off never exceeds 1 hour.
 - **YouTube Music.** `GET https://music.youtube.com/history` with the stored
   cookie and a `SAPISIDHASH` authorization header, exactly as the crate's Action
-  does. A pull comes due every hour on a fixed interval: the page holds about
-  200 plays, roughly ten hours of continuous listening, so an hour leaves a
-  tenfold margin and costs 24 fetches a day. The Worker's TypeScript parser
-  reads the page the same way the crate does, resolving "Today" and "Yesterday"
-  in the source's `tz`, and drops every play that has no day. The page then
-  takes the same alignment, storage, gap and duplicate path as an upload, so a
-  pull and an upload to the same source never store a play twice. A pull that
-  finds the cookie signed out, or a page that no longer parses, sets
-  `status = 'error'` with a plain message such as "YouTube signed you out. Paste
-  a new cookie." and clears `next_pull_at`, so pulls stop until the user saves a
-  new cookie. A network failure or a non-200 answer is transient and retries
-  with the usual back-off.
+  does. Before the fetch the pull posts the cookie to Google's `RotateCookies`
+  endpoint, as an open browser tab does every few minutes, and stores the
+  renewed session cookies it gets back. A pasted cookie that is never rotated is
+  signed out within days. The write only replaces the secret the pull read, so a
+  cookie the user pastes meanwhile is kept. A pull comes due every hour on a
+  fixed interval: the page holds about 200 plays, roughly ten hours of
+  continuous listening, so an hour leaves a tenfold margin and costs 24 fetches
+  a day. The Worker's TypeScript parser reads the page the same way the crate
+  does, resolving "Today" and "Yesterday" in the source's `tz`, and drops every
+  play that has no day. The page then takes the same alignment, storage, gap and
+  duplicate path as an upload, so a pull and an upload to the same source never
+  store a play twice. A pull that finds the cookie signed out, or a page that no
+  longer parses, sets `status = 'error'` with a plain message such as "YouTube
+  signed you out. Paste a new cookie." and clears `next_pull_at`, so pulls stop
+  until the user saves a new cookie. A network failure or a non-200 answer is
+  transient and retries with the usual back-off.
 - **Back-off.** A pull that finds plays sets `idle_pulls` to 0 and comes due
   again in 20 minutes. An empty pull adds 1 to `idle_pulls` and sets the delay
   to `15 minutes × 2^idle_pulls`, capped at 60 minutes so the 50-play window is

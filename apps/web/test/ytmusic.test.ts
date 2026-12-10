@@ -4,6 +4,7 @@ import { app } from "../src/app";
 import { pullDueSources } from "../src/listening/cron";
 import { openSecret, sealSecret } from "../src/platform/secret";
 import { pullIntervalSeconds } from "../src/listening/ytmusic";
+import { parseCookie } from "../src/listening/google-cookie";
 import { readPage } from "./html";
 
 // Noon UTC today: pulls an hour apart must fall on the same civil day, or a
@@ -126,13 +127,23 @@ function page(items: Array<[string, string]>, label = "Today") {
 const signedOut = () =>
   `<html><script>ytcfg.set({"LOGGED_IN":false});</script></html>`;
 
-function stubFetch(page: string | (() => string)) {
-  return vi
-    .spyOn(globalThis, "fetch")
-    .mockImplementation(
-      async () => new Response(typeof page === "string" ? page : page()),
-    );
+const rotateUrl = "https://accounts.google.com/RotateCookies";
+
+// Google answers RotateCookies with the rotated session cookies; with none
+// given it answers as for a rotation it considers too early.
+function stubFetch(page: string | (() => string), rotated: string[] = []) {
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    if (String(input) === rotateUrl) {
+      const headers = new Headers();
+      for (const line of rotated) headers.append("set-cookie", line);
+      return new Response("", { headers });
+    }
+    return new Response(typeof page === "string" ? page : page());
+  });
 }
+
+const historyCalls = (fetcher: ReturnType<typeof stubFetch>) =>
+  fetcher.mock.calls.filter(([input]) => String(input) !== rotateUrl);
 
 async function seedUser(userId = 1) {
   await env.DB.prepare(
@@ -408,6 +419,70 @@ describe("pull", () => {
     expect(await playsCount()).toBe(3);
   });
 
+  it("keeps the session alive with the cookies Google rotates", async () => {
+    await seedUser();
+    await seedConnected();
+    const fetcher = stubFetch(page([["Song A", "vida"]]), [
+      "__Secure-1PSIDTS=fresh-ts; Domain=.google.com; Path=/; Secure; HttpOnly",
+      "SIDCC=fresh-cc; Domain=.google.com; Path=/; Max-Age=31536000",
+      "SID=; Domain=.google.com; Path=/; Max-Age=0",
+      "NID=tracking; Domain=.google.com; Path=/",
+    ]);
+    await pullDueSources(testEnv() as never, now);
+
+    // The deleted SID and the non-session NID keep the stored cookie as it was.
+    const rotated = new Map([
+      ["__Secure-3PAPISID", "fake-sapisid"],
+      ["SID", "fake-sid"],
+      ["__Secure-1PSIDTS", "fresh-ts"],
+      ["SIDCC", "fresh-cc"],
+    ]);
+    const source = await sourceRow();
+    const stored = await openSecret(
+      testEnv() as never,
+      source?.secret as ArrayBuffer,
+    );
+    expect(parseCookie(stored)).toEqual(rotated);
+    const [[, init]] = historyCalls(fetcher);
+    const sent = parseCookie(new Headers(init?.headers).get("cookie") ?? "");
+    expect(sent.get("__Secure-1PSIDTS")).toBe("fresh-ts");
+    expect(await playsCount()).toBe(1);
+  });
+
+  it("keeps a cookie the user pasted while a rotation was in flight", async () => {
+    await seedUser();
+    await seedConnected();
+    const pasted = await sealSecret(testEnv() as never, "SAPISID=pasted");
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input) !== rotateUrl) return new Response(page([]));
+      await env.DB.prepare("UPDATE sources SET secret = ?1 WHERE id = 10")
+        .bind(pasted)
+        .run();
+      const headers = new Headers();
+      headers.append("set-cookie", "SIDCC=fresh-cc; Path=/");
+      return new Response("", { headers });
+    });
+    await pullDueSources(testEnv() as never, now);
+
+    const source = await sourceRow();
+    const stored = await openSecret(
+      testEnv() as never,
+      source?.secret as ArrayBuffer,
+    );
+    expect(stored).toBe("SAPISID=pasted");
+  });
+
+  it("keeps the stored cookie when Google rotates nothing", async () => {
+    await seedUser();
+    await seedConnected();
+    const before = (await sourceRow())?.secret;
+    stubFetch(page([["Song A", "vida"]]));
+    await pullDueSources(testEnv() as never, now);
+    const source = await sourceRow();
+    expect(source?.secret).toEqual(before);
+    expect(source?.status).toBe("active");
+  });
+
   it("stops pulling on a signed-out page and reports the cause", async () => {
     await seedUser();
     await seedConnected();
@@ -419,7 +494,7 @@ describe("pull", () => {
     expect(source?.next_pull_at).toBeNull();
 
     await pullDueSources(testEnv() as never, now + 86400);
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(historyCalls(fetcher)).toHaveLength(1);
 
     expect((await shown(await get("/settings"))).text).toContain(
       "YouTube signed you out. Paste a new cookie.",
