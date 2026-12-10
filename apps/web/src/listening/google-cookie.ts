@@ -4,10 +4,12 @@ import { browserUserAgent, type YouTubeFetcher } from "./youtube";
 // minutes and keeping the short-lived __Secure-*PSIDTS and SIDCC cookies it
 // gets back. A pasted cookie that never does this is signed out within days
 // (2026-11-26: dead ten hours after it was set). The body and headers are the
-// ones the browser's RotateCookiesPage sends.
-const rotateUrl = "https://accounts.google.com/RotateCookies";
-const rotateReferer =
-  "https://accounts.google.com/RotateCookiesPage?origin=https%3A%2F%2Fmusic.youtube.com&yt_pid=1";
+// ones youtube.com's RotateCookiesPage frame sends. youtube.com holds its own
+// copy of the session cookies, so they rotate on accounts.youtube.com;
+// accounts.google.com answers them with 401.
+const rotateOrigin = "https://accounts.youtube.com";
+const rotateUrl = `${rotateOrigin}/RotateCookies`;
+const rotateReferer = `${rotateOrigin}/RotateCookiesPage?origin=https://www.youtube.com&yt_pid=1`;
 const rotateBody = '[000,"-0000000000000000000"]';
 
 const sessionCookieName =
@@ -79,7 +81,7 @@ export async function rotateCookie(
     headers: {
       cookie,
       "content-type": "application/json",
-      origin: "https://accounts.google.com",
+      origin: rotateOrigin,
       referer: rotateReferer,
       "user-agent": browserUserAgent,
     },

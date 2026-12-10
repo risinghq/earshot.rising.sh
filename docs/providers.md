@@ -53,13 +53,15 @@ plays older than `DAYS` days, is not an error.
 
 Before the history request,
 [`src/providers/google_cookie.rs`](../crates/music-stats/src/providers/google_cookie.rs)
-posts to `https://accounts.google.com/RotateCookies`, the request a browser
-sends every few minutes to keep its session alive. It keeps the session cookies
-Google sends back (`SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `SIDCC`,
-`LOGIN_INFO` and their `__Secure-` forms) and ignores deletions and other
-cookies. A reply with no new cookies, or a failed request, leaves the cookie as
-it was. When the cookie changed and `YOUTUBE_COOKIE_OUT` is set, the program
-writes the renewed cookie to that file, so the next run can start from it.
+posts to `https://accounts.youtube.com/RotateCookies`, the request a youtube.com
+tab sends every few minutes to keep its session alive. YouTube keeps its own
+copy of the Google session cookies, so they renew on accounts.youtube.com;
+accounts.google.com refuses them. The program keeps the session cookies Google
+sends back (`SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `SIDCC`, `LOGIN_INFO`
+and their `__Secure-` forms) and ignores deletions and other cookies. A reply
+with no new cookies, or a failed request, leaves the cookie as it was. When the
+cookie changed and `YOUTUBE_COOKIE_OUT` is set, the program writes the renewed
+cookie to that file, so the next run can start from it.
 
 ### Keep the cookie working
 

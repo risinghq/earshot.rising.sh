@@ -127,7 +127,7 @@ function page(items: Array<[string, string]>, label = "Today") {
 const signedOut = () =>
   `<html><script>ytcfg.set({"LOGGED_IN":false});</script></html>`;
 
-const rotateUrl = "https://accounts.google.com/RotateCookies";
+const rotateUrl = "https://accounts.youtube.com/RotateCookies";
 
 // Google answers RotateCookies with the rotated session cookies; with none
 // given it answers as for a rotation it considers too early.
