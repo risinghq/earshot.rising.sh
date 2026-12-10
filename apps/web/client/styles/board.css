@@ -1,0 +1,557 @@
+/* The points board and the genre board: a main column with the podium and
+   the ranked list, and a rail of genre chips. A group page reuses the
+   two-column .board layout. */
+
+.board {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.board-main {
+  align-content: start;
+  container: board-main / inline-size;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+@media (max-width: 899px) {
+  /* On a phone the genre chips sit between the hero and the table, untitled,
+   so the column flattens and the rail takes third place. */
+  .board.is-genre {
+    gap: 16px;
+  }
+  .board.is-genre > .board-main {
+    display: contents;
+  }
+  .board.is-genre > .board-main > * {
+    order: 1;
+  }
+  .board.is-genre > .board-main > .list-card,
+  .board.is-genre > .board-main > .hint {
+    order: 3;
+  }
+  .board.is-genre > .rail {
+    order: 2;
+  }
+  .board.is-genre > .rail > header {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .board {
+    align-items: start;
+    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+  .board.is-genre {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+  .board.is-group {
+    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}
+
+/* The rail lists every genre as a chip: a colour mosaic and the name. */
+.rail {
+  display: grid;
+  gap: 16px;
+}
+.rail > header p {
+  color: var(--ink-2);
+  font-size: 15px;
+  margin-top: 4px;
+}
+.rail-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-genre {
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 0 var(--line);
+  color: var(--ink);
+  display: inline-flex;
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 8px;
+  height: 40px;
+  min-width: 0;
+  padding: 0 12px 0 6px;
+  text-decoration: none;
+  transition:
+    box-shadow var(--press-duration) var(--ease),
+    transform var(--press-duration) var(--ease);
+  white-space: nowrap;
+}
+.chip-genre > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip-genre:hover {
+  border-color: var(--press);
+}
+.chip-genre:active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.chip-genre[aria-current="page"] {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  box-shadow: 0 2px 0 var(--accent);
+  color: var(--accent);
+}
+@media (max-width: 899px) {
+  .rail.is-scroll .rail-genres {
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * var(--gutter));
+    overflow-x: auto;
+    padding: 0 var(--gutter) 6px;
+    scrollbar-width: none;
+  }
+}
+@media (min-width: 900px) {
+  .rail {
+    align-self: start;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 24px;
+    padding: 22px;
+  }
+  .rail.is-scroll .sect-title h2 {
+    font-size: 20px;
+  }
+  .rail:not(.is-scroll) .rail-genres {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  /* Two chips share a row of the rail, so a label such as "Rock en Español"
+     wraps to a second line instead of losing its end. */
+  .rail:not(.is-scroll) .chip-genre {
+    font-size: 15px;
+    height: 48px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .rail:not(.is-scroll) .chip-genre > span:last-child {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+  }
+  .rail:not(.is-scroll) .chip-genre .mosaic {
+    --r: 8px;
+    --s: 34px;
+  }
+}
+
+/* The podium: #1 sits raised in the middle on the accent card. */
+.podium {
+  align-items: end;
+  display: grid;
+  gap: 8px;
+  /* minmax(0, …): a long name ellipsises instead of widening its card. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.podium > li {
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-row: 1;
+  min-width: 0;
+  padding: 14px 8px 12px;
+  text-align: center;
+}
+.podium > li:nth-child(1) {
+  background: var(--accent);
+  border-color: var(--accent);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--accent-press);
+  color: var(--on-accent);
+  grid-column: 2;
+  padding: 16px 8px 14px;
+}
+.podium > li:nth-child(2) {
+  grid-column: 1;
+}
+.podium > li:nth-child(3) {
+  grid-column: 3;
+}
+.podium .mono {
+  --s: 44px;
+}
+.podium > li:nth-child(1) .mono {
+  --s: 56px;
+  border: 3px solid var(--on-accent);
+}
+.podium .rank {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 800;
+}
+/* A phone card is about 80px wide, so a handle breaks onto a second line
+   (at a hyphen when it has one) before it loses its end. */
+.podium .name {
+  -webkit-box-orient: vertical;
+  color: inherit;
+  display: -webkit-box;
+  font-size: 14px;
+  font-weight: 700;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+@container board-main (max-width: 759px) {
+  .podium > li:not(:nth-child(1)) .name {
+    font-size: 13px;
+  }
+}
+.podium .points {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.podium .wins {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.podium .wide {
+  display: none;
+}
+.podium > li:nth-child(1) .rank {
+  align-items: center;
+  background: var(--on-accent);
+  border-radius: 999px;
+  color: var(--accent);
+  display: inline-flex;
+  font-size: 12px;
+  height: 22px;
+  padding: 0 8px;
+}
+.podium > li:nth-child(1) .name {
+  font-weight: 800;
+}
+.podium > li:nth-child(1) .points {
+  font-size: 22px;
+}
+.podium > li:nth-child(1) .wins {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* On desktop the podium sits beside the rail, so its column can be narrower
+   than a phone screen is wide. The side-by-side cards follow that column, not
+   the viewport; 760px fits #1's points at 40px. */
+@container board-main (min-width: 760px) {
+  .podium {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .podium > li {
+    align-items: center;
+    border-radius: 24px;
+    column-gap: 14px;
+    display: grid;
+    grid-template-areas: "mono rank" "mono name" "mono points";
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 20px;
+    row-gap: 0;
+    text-align: left;
+  }
+  .podium .mono {
+    --s: 52px;
+    grid-area: mono;
+  }
+  .podium .rank {
+    grid-area: rank;
+    justify-self: start;
+    text-align: left;
+  }
+  .podium .wide {
+    display: inline;
+  }
+  .podium .name {
+    font-size: 17px;
+    grid-area: name;
+  }
+  .podium .points {
+    font-size: 24px;
+    grid-area: points;
+  }
+  .podium .wins {
+    display: none;
+  }
+  .podium > li:nth-child(1) {
+    border-radius: 28px;
+    box-shadow: 0 6px 0 var(--accent-press);
+    column-gap: 16px;
+    padding: 24px;
+  }
+  .podium > li:nth-child(1) .mono {
+    --s: 72px;
+  }
+  .podium > li:nth-child(1) .rank {
+    background: none;
+    color: inherit;
+    display: block;
+    height: auto;
+    letter-spacing: 0.06em;
+    padding: 0;
+    text-transform: uppercase;
+  }
+  .podium > li:nth-child(1) .name {
+    font-size: 19px;
+  }
+  .podium > li:nth-child(1) .points {
+    font-size: 40px;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+}
+
+/* The ranked list below the podium. In a narrow column each row is a name
+   with a second line under it; in a wide one the list reads as a table with
+   a header row and the second line moves into its own columns (.col). */
+.list-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 6px;
+}
+.list-card > ol,
+.list-card details > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.board-list {
+  --cols: 40px minmax(0, 1fr) 120px 140px;
+}
+.lhead,
+.lrow > .col {
+  display: none;
+}
+.lrow {
+  align-items: center;
+  border-radius: 14px;
+  display: flex;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 10px;
+}
+.lrow.is-you {
+  background: var(--accent-tint);
+}
+.lrow .rank {
+  color: var(--ink-3);
+  flex: none;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-align: right;
+  width: 22px;
+}
+.lrow .who {
+  align-items: center;
+  color: inherit;
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+}
+.lrow .who .mono {
+  --s: 32px;
+}
+.lrow .who-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lrow .name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lrow .sub {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.lrow .points {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-align: right;
+}
+.lrow .col {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.lrow .score-col {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lrow .score-col .tally {
+  align-items: center;
+  color: var(--ink-2);
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+}
+.list-card.is-genre .lrow {
+  min-height: 60px;
+  padding: 8px 10px;
+}
+.pips {
+  display: inline-flex;
+  gap: 2px;
+}
+.pips > i {
+  background: var(--surface-2);
+  border-radius: 2px;
+  height: 10px;
+  width: 4px;
+}
+.pips > i.on {
+  background: var(--accent);
+}
+.list-more > summary,
+a.list-more {
+  align-items: center;
+  border-top: 1.5px solid var(--surface-2);
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  font-size: 15px;
+  font-weight: 800;
+  justify-content: center;
+  list-style: none;
+  margin-top: 6px;
+  min-height: 48px;
+  text-decoration: none;
+}
+.list-more > summary::-webkit-details-marker {
+  display: none;
+}
+.list-more[open] > summary {
+  display: none;
+}
+
+/* The table needs room for its fixed columns plus a readable name. The
+   genre list's When column needs 160px more, so until the column is 760px
+   wide the date stays under the name. */
+@container board-main (min-width: 600px) {
+  .list-card {
+    border-radius: 24px;
+    padding: 8px;
+  }
+  .lhead,
+  .lrow {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: var(--cols);
+  }
+  .lrow > .col {
+    display: block;
+  }
+  .board-list .lrow .sub,
+  .lrow .score-col .tally,
+  .list-card .when {
+    display: none;
+  }
+  .list-card.is-genre {
+    --cols: 40px minmax(0, 1fr) 150px 100px;
+  }
+  .lhead {
+    color: var(--ink-3);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 10px 16px 8px;
+    text-transform: uppercase;
+  }
+  .lhead > :first-child,
+  .lhead > .end {
+    text-align: right;
+  }
+  .lrow {
+    border-top: 1.5px solid var(--surface-2);
+    padding: 0 16px;
+  }
+  .lrow.is-you {
+    border-color: transparent;
+  }
+  .lrow.is-you + .lrow {
+    border-top-color: transparent;
+  }
+  .lrow .rank {
+    font-size: 16px;
+    width: auto;
+  }
+  .lrow .name,
+  .lrow .points {
+    font-size: 17px;
+  }
+  .lrow .col.end,
+  .lrow .points {
+    text-align: right;
+  }
+  .list-card.is-genre .lrow {
+    min-height: 58px;
+    padding: 0 16px;
+  }
+  .list-card.is-genre .points {
+    font-size: 18px;
+  }
+  .list-card.is-genre .col.tally {
+    align-items: center;
+    display: flex;
+    font-weight: 700;
+    gap: 10px;
+  }
+  .list-card.is-genre .pips {
+    gap: 3px;
+  }
+  .list-card.is-genre .pips > i {
+    border-radius: 3px;
+    height: 16px;
+    width: 7px;
+  }
+}
+@container board-main (min-width: 760px) {
+  .list-card.is-genre {
+    --cols: 40px minmax(0, 1fr) 150px 110px 100px;
+  }
+  .list-card .when {
+    display: block;
+  }
+  .list-card.is-genre .lrow .sub {
+    display: none;
+  }
+}

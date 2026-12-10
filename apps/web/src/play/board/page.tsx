@@ -60,7 +60,7 @@ export function CategoryBoard({
         <span>#</span>
         <span>Player</span>
         <span>Correct</span>
-        <span>When</span>
+        <span class="when">When</span>
         <span class="end">Score</span>
       </div>
       <ol>
@@ -80,14 +80,14 @@ export function CategoryBoard({
                 <Monogram name={entry.name} />
                 <span class="who-text">
                   <span class="name">{entry.name}</span>
-                  {when && <span class="sub is-narrow">{when}</span>}
+                  {when && <span class="sub">{when}</span>}
                 </span>
               </a>
-              <span class="col tally is-wide">{tally}</span>
-              <span class="col is-wide">{when}</span>
+              <span class="col tally">{tally}</span>
+              <span class="col when">{when}</span>
               <span class="score-col">
                 <b class="points">{number(entry.score)}</b>
-                {tally && <span class="tally is-narrow">{tally}</span>}
+                {tally && <span class="tally">{tally}</span>}
               </span>
             </li>
           );
@@ -182,7 +182,7 @@ function GenreRail({
         </div>
         {current === null && <p class="is-wide">{bestGameNote}</p>}
       </header>
-      <nav class="genre-chips" data-swap="main">
+      <nav class="rail-genres" data-swap="main">
         {ordered.map((category) => (
           <a
             class="chip-genre"
@@ -218,16 +218,16 @@ function PodiumCard({
         {place === 1 ? (
           <>
             #1
-            <span class="is-wide">
+            <span class="wide">
               {" "}
               {period === "week" ? "this week" : "all time"} · {wins}
             </span>
           </>
         ) : (
           <>
-            <span class="is-wide">#</span>
+            <span class="wide">#</span>
             {place}
-            <span class="is-wide"> · {wins}</span>
+            <span class="wide"> · {wins}</span>
           </>
         )}
       </span>
@@ -257,10 +257,10 @@ function BoardRow({
         <Monogram name={entry.name} />
         <span class="who-text">
           <span class="name">{entry.name}</span>
-          <span class="sub is-narrow">{winsText(entry.wins)}</span>
+          <span class="sub">{winsText(entry.wins)}</span>
         </span>
       </a>
-      <span class="col end is-wide">{entry.wins}</span>
+      <span class="col end">{entry.wins}</span>
       <span class="points">{number(entry.points)}</span>
     </li>
   );
