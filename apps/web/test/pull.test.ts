@@ -107,7 +107,11 @@ describe("pull scheduling", () => {
 
   it("backs off failed pulls exponentially up to an hour", async () => {
     await seedUser();
-    spotifyAnswers(() => new HttpResponse(null, { status: 503 }));
+    const unavailable = () => new HttpResponse(null, { status: 503 });
+    spotifyAnswers(unavailable);
+    network.use(
+      http.post("https://accounts.spotify.com/api/token", unavailable),
+    );
     let pullAt = now;
     const gaps = [];
     for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -154,6 +158,19 @@ describe("pull scheduling", () => {
   it("runs a due source through the Worker scheduled handler", async () => {
     await seedUser();
     spotifyAnswers(onePlay);
+    // The cron's later jobs look the new play up on Deezer and warm the charts.
+    network.use(
+      http.get(
+        "https://rss.marketingtools.apple.com/api/v2/:country/music/most-played/50/songs.json",
+        () => HttpResponse.json({ feed: { results: [] } }),
+      ),
+      http.get("https://api.deezer.com/search", () =>
+        HttpResponse.json({ data: [] }),
+      ),
+      http.get("https://api.deezer.com/search/artist", () =>
+        HttpResponse.json({ data: [] }),
+      ),
+    );
     await worker.scheduled(
       {
         cron: "* * * * *",
