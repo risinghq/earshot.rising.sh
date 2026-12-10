@@ -53,7 +53,7 @@ async function sourceRow() {
 
 // Spotify's recently-played endpoint answers every pull with `answer` and
 // counts the pulls it served.
-function spotifyAnswers(answer: () => Response) {
+function spotifyAnswers(answer: () => Response | Promise<Response>) {
   const served = { pulls: 0 };
   network.use(
     http.get("https://api.spotify.com/v1/me/player/recently-played", () => {
@@ -77,6 +77,22 @@ describe("pull scheduling", () => {
     await pullDueSources(testEnv() as never, now);
     const source = await sourceRow();
     expect(source.nextPullAt).toBe(now + 20 * 60);
+  });
+
+  it("skips a source that an overlapping tick is still pulling", async () => {
+    await seedUser();
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const spotify = spotifyAnswers(async () => {
+      if (spotify.pulls === 1) await held;
+      return onePlay();
+    });
+    const first = pullDueSources(testEnv() as never, now);
+    await vi.waitFor(() => expect(spotify.pulls).toBe(1));
+    await pullDueSources(testEnv() as never, now + 60);
+    release();
+    await first;
+    expect(spotify.pulls).toBe(1);
   });
 
   it("pulls at most maxSourcesPerPull due sources in one tick", async () => {
