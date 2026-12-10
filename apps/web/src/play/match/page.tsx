@@ -2,7 +2,7 @@ import { ScriptTag } from "../../ui/assets";
 import { Page } from "../../ui/shell";
 import { type Category } from "../catalog/catalog";
 import { defaultMode } from "../game/rules";
-import { type SignedInUser } from "../../account/auth";
+import { type SignedInUser } from "../../platform/session";
 
 export function matchPage(
   category: Category,

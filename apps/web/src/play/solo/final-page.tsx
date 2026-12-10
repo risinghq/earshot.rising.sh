@@ -1,7 +1,7 @@
 import { ScriptTag } from "../../ui/assets";
 import { PillButton, PillLink } from "../../ui/pill";
 import { Page } from "../../ui/shell";
-import { SaveScoreCard } from "../../ui/empty";
+import { SaveScoreCard } from "../../account/sign-in";
 import { forYouSlug } from "../catalog/foryou";
 import { type Game } from "../game/game";
 import {
@@ -10,7 +10,8 @@ import {
   categoryBoardSize,
 } from "../game/results";
 import { byline } from "../game/rules";
-import { providerHref, type SignedInUser } from "../../account/auth";
+import { providerHref } from "../../account/auth";
+import type { SignedInUser } from "../../platform/session";
 import {
   bestStreak,
   coverTile,

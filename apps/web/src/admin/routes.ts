@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
-import { sessionUser } from "../account/auth";
+import { sessionUser } from "../platform/session";
 import { notFoundPage } from "../ui/not-found";
 import { categoriesApp } from "./categories";
 import { reportsApp } from "./reports";

@@ -2,12 +2,14 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { Context } from "hono";
 import * as v from "valibot";
 import { eq, sql } from "drizzle-orm";
-import { base64url, cookieClear, sessionUser } from "../account/auth";
+import { clearHostCookie, hostCookie } from "../platform/cookies";
 import { database, t, type Db, type SourceRow } from "../platform/db";
 import { markDuplicates } from "./duplicates";
 import { storeListens } from "./matching";
 import { readJson } from "../platform/fetch-json";
 import { openSecret, sealSecret } from "../platform/secret";
+import { sessionUser } from "../platform/session";
+import { randomToken } from "../platform/tokens";
 import { idlePullDelay } from "./pull";
 import type { Env } from "../env";
 
@@ -21,14 +23,6 @@ const playsFoundDelay = 20 * 60;
 
 // Refresh a few minutes early so a token never expires mid-pull.
 const expiryMargin = 300;
-
-const cookieBase = {
-  prefix: "host",
-  httpOnly: true,
-  secure: true,
-  sameSite: "Lax",
-  path: "/",
-} as const;
 
 const TrackSchema = v.object({
   id: v.string(),
@@ -77,7 +71,7 @@ export async function beginSpotify(context: Context<{ Bindings: Env }>) {
   if ((await sessionUser(context)) === null) return context.redirect("/", 303);
   const keys = credentials(context);
   if (keys instanceof Response) return keys;
-  const state = base64url(crypto.getRandomValues(new Uint8Array(16)));
+  const state = randomToken(16);
   const target = new URL(`${accountsBase}/authorize`);
   target.searchParams.set("response_type", "code");
   target.searchParams.set("client_id", keys.id);
@@ -88,7 +82,7 @@ export async function beginSpotify(context: Context<{ Bindings: Env }>) {
   target.searchParams.set("scope", scope);
   target.searchParams.set("state", state);
   setCookie(context, "spotify-state", state, {
-    ...cookieBase,
+    ...hostCookie,
     maxAge: stateSeconds,
   });
   return context.redirect(target.toString(), 302);
@@ -136,7 +130,7 @@ export async function spotifyCallback(
   const code = context.req.query("code");
   const state = context.req.query("state");
   const expected = getCookie(context, "spotify-state", "host");
-  deleteCookie(context, "spotify-state", cookieClear);
+  deleteCookie(context, "spotify-state", clearHostCookie);
   if (!code || !state || expected === undefined || state !== expected)
     return context.text("The sign-in state does not match. Start again.", 400);
 

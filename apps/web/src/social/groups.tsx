@@ -11,7 +11,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import type { SignedInUser } from "../account/auth";
+import type { SignedInUser } from "../platform/session";
 import { database, t, type Db } from "../platform/db";
 import { incomingRequests, isFriend, PeopleSwitch } from "./friends";
 import { groupPlaylist } from "./blend";

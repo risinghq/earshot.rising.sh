@@ -9,7 +9,7 @@ import { eraLabel, eraName, erasCount, isGeneration } from "../catalog/eras";
 import { roundSeconds } from "../game/game";
 import { type ClipKind } from "../game/clip";
 import { defaultMode, type Mode } from "../game/rules";
-import { type SignedInUser } from "../../account/auth";
+import { type SignedInUser } from "../../platform/session";
 
 const modeHints: Record<Mode, string> = {
   easy: "Song + artist",

@@ -2,16 +2,10 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { csrf } from "hono/csrf";
-import {
-  base64url,
-  cookieClear,
-  endSession,
-  providerHref,
-  providerNames,
-  sha256Bytes,
-  validName,
-  type SignedInUser,
-} from "./auth";
+import { providerHref, providerNames, validName } from "./auth";
+import { clearHostCookie, hostCookie } from "../platform/cookies";
+import { endSession, type SignedInUser } from "../platform/session";
+import { randomToken, sha256Bytes } from "../platform/tokens";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { database, t } from "../platform/db";
 import { exportPage, exportPageSize } from "../listening/export";
@@ -579,7 +573,7 @@ function settingsPage(
 }
 
 function newUploadToken() {
-  return `msu_${base64url(crypto.getRandomValues(new Uint8Array(32)))}`;
+  return `msu_${randomToken(32)}`;
 }
 
 type SettingsContext = Context<{
@@ -684,8 +678,8 @@ settingsApp.get("/", async (context) => {
   const issued = getCookie(context, "issued-token", "host");
   const issuedKind = getCookie(context, "issued-token-kind", "host");
   if (issued !== undefined) {
-    deleteCookie(context, "issued-token", cookieClear);
-    deleteCookie(context, "issued-token-kind", cookieClear);
+    deleteCookie(context, "issued-token", clearHostCookie);
+    deleteCookie(context, "issued-token-kind", clearHostCookie);
   }
   return render(context, data, {
     issuedToken: issued,
@@ -695,7 +689,6 @@ settingsApp.get("/", async (context) => {
 
 settingsApp.post("/sign-out", async (context) => {
   await endSession(context);
-  deleteCookie(context, "session", cookieClear);
   return context.redirect("/", 303);
 });
 
@@ -783,20 +776,10 @@ settingsApp.post("/tokens", async (context) => {
     hint: token.slice(-4),
     createdAt: now,
   });
-  setCookie(context, "issued-token-kind", kind, {
-    prefix: "host",
-    httpOnly: true,
-    secure: true,
-    sameSite: "Strict",
-    maxAge: 120,
-  });
-  setCookie(context, "issued-token", token, {
-    prefix: "host",
-    httpOnly: true,
-    secure: true,
-    sameSite: "Strict",
-    maxAge: 120,
-  });
+  // The token is shown once, on the next page load, then deleted.
+  const issued = { ...hostCookie, sameSite: "Strict", maxAge: 120 } as const;
+  setCookie(context, "issued-token-kind", kind, issued);
+  setCookie(context, "issued-token", token, issued);
   return context.redirect("/settings", 303);
 });
 
@@ -883,6 +866,6 @@ settingsApp.post("/delete", async (context) => {
     );
   const db = database(context.env.DB);
   await db.batch(deletionStatements(db, user.id));
-  deleteCookie(context, "session", cookieClear);
+  deleteCookie(context, "session", clearHostCookie);
   return context.redirect("/", 303);
 });

@@ -9,7 +9,7 @@ import {
   roundsPerGame,
 } from "../game/game";
 import { byline, linkService, type Choice } from "../game/rules";
-import { type SignedInUser } from "../../account/auth";
+import { type SignedInUser } from "../../platform/session";
 import { type Preview } from "../catalog/sources";
 import {
   checkIcon,

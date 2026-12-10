@@ -1,15 +1,11 @@
 import { Hono, type Context } from "hono";
 import { csrf } from "hono/csrf";
-import {
-  base64url,
-  sessionUser,
-  signInHref,
-  validName,
-  type SignedInUser,
-} from "../account/auth";
+import { signInHref, validName } from "../account/auth";
 import { and, count, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { database, t, type Db } from "../platform/db";
+import { sessionUser, type SignedInUser } from "../platform/session";
+import { randomToken } from "../platform/tokens";
 import { memberOnly } from "../account/sign-in";
 import type { Env } from "../env";
 import { EmptyState } from "../ui/empty";
@@ -62,9 +58,7 @@ async function pageData(context: FriendsContext): Promise<PageData> {
   const [, [stored], friends, incoming, outgoing] = await db.batch([
     db
       .update(t.users)
-      .set({
-        friendLink: base64url(crypto.getRandomValues(new Uint8Array(24))),
-      })
+      .set({ friendLink: randomToken(24) })
       .where(and(eq(t.users.id, user.id), isNull(t.users.friendLink))),
     db
       .select({ link: t.users.friendLink })
@@ -664,7 +658,7 @@ friendsApp.post("/link/reset", async (context) => {
   const user = context.get("user");
   await database(context.env.DB)
     .update(t.users)
-    .set({ friendLink: base64url(crypto.getRandomValues(new Uint8Array(24))) })
+    .set({ friendLink: randomToken(24) })
     .where(eq(t.users.id, user.id));
   return context.redirect("/friends", 303);
 });

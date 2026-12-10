@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { sessionUser } from "../../account/auth";
+import { sessionUser } from "../../platform/session";
 import type { Env } from "../../env";
 import { notFoundPage } from "../../ui/not-found";
 import { getCategory } from "../catalog/catalog";

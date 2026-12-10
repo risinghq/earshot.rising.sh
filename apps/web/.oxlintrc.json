@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": ["src/ui/**", "src/platform/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/account/**",
+                  "**/admin/**",
+                  "**/billing/**",
+                  "**/fetch/**",
+                  "**/listening/**",
+                  "**/play/**",
+                  "**/profile/**",
+                  "**/social/**"
+                ],
+                "message": "ui/ and platform/ sit below the feature folders; move the shared piece down instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/listening/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/account/**"],
+                "message": "account/ builds on listening/; take the session from platform/session."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

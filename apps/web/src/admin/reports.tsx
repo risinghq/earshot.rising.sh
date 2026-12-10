@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import type { SignedInUser } from "../account/auth";
+import type { SignedInUser } from "../platform/session";
 import { database, t } from "../platform/db";
 import { PillButton } from "../ui/pill";
 import { adminPage, field, Group, logAction, type AdminEnv } from "./shell";

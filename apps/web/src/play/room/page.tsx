@@ -1,6 +1,7 @@
-import { providerHref, type SignedInUser } from "../../account/auth";
+import { providerHref } from "../../account/auth";
+import { SaveScoreCard, SignInButtons } from "../../account/sign-in";
+import type { SignedInUser } from "../../platform/session";
 import { ScriptTag } from "../../ui/assets";
-import { SaveScoreCard, SignInButtons } from "../../ui/empty";
 import { Page } from "../../ui/shell";
 import { quitDialog } from "../game/parts";
 import { categoryBoardDays } from "../game/results";

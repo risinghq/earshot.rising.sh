@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { and, eq, sql } from "drizzle-orm";
-import { sessionUser, type SignedInUser } from "../account/auth";
+import { sessionUser, type SignedInUser } from "../platform/session";
 import type { Env } from "../env";
 import { database, t, type Db } from "../platform/db";
 import { notFoundPage } from "../ui/not-found";

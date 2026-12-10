@@ -1,4 +1,4 @@
-import type { SignedInUser } from "../account/auth";
+import type { SignedInUser } from "../platform/session";
 import { sourceNames } from "../listening/names";
 import { DayBars, dayBuckets } from "../ui/bars";
 import { Cover, Monogram, soundMark } from "../ui/person";

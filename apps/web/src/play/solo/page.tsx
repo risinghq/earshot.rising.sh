@@ -3,7 +3,7 @@ import { EmptyState } from "../../ui/empty";
 import { type Game } from "../game/game";
 import { type CategoryBoardEntry } from "../game/results";
 import { type Choice } from "../game/rules";
-import { type SignedInUser } from "../../account/auth";
+import { type SignedInUser } from "../../platform/session";
 import { type Preview } from "../catalog/sources";
 import { finalPage } from "./final-page";
 import { questionPage, revealPage } from "./round-page";

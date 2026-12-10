@@ -1,5 +1,5 @@
 import { Hono, type Context } from "hono";
-import { sessionUser } from "../../account/auth";
+import { sessionUser } from "../../platform/session";
 import type { Env } from "../../env";
 import { database } from "../../platform/db";
 import { forYouCold } from "../catalog/foryou";

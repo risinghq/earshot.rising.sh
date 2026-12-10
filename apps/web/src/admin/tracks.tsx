@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { and, count, eq, isNull, like, or, sql } from "drizzle-orm";
-import type { SignedInUser } from "../account/auth";
+import type { SignedInUser } from "../platform/session";
 import { database, t } from "../platform/db";
 import type { Env } from "../env";
 import { eraLabel } from "../play/catalog/eras";

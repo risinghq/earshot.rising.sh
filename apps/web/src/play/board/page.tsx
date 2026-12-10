@@ -10,7 +10,7 @@ import {
   categoryBoardDays,
 } from "../game/results";
 import { defaultMode } from "../game/rules";
-import { type SignedInUser } from "../../account/auth";
+import { type SignedInUser } from "../../platform/session";
 import { number } from "../../ui/format";
 
 const profileHref = (name: string) => `/u/${encodeURIComponent(name)}`;

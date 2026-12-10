@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { sessionUser } from "./account/auth";
+import { sessionUser } from "./platform/session";
 import { accountApp } from "./account/routes";
 import { settingsApp } from "./account/settings";
 import { adminApp } from "./admin/routes";
