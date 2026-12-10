@@ -25,4 +25,4 @@ jobs:
 
       - run: mise run install
 
-      - run: mise run check
+      - run: mise run ci

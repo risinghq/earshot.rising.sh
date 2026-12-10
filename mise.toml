@@ -42,9 +42,13 @@ run = "cargo gc test --locked"
 description = "Build the optimized binary at target/release/music-stats"
 run = "cargo gc build --release --locked"
 
+[tasks.ci]
+description = "Run the crate's lint, test and build"
+depends = ["lint", "test", "build"]
+
 [tasks.check]
-description = "Run the crate's lint, test and build, and the web app's browser check"
-depends = ["lint", "test", "build", "check:browser"]
+description = "Run what CI runs, and the web app's browser check"
+depends = ["ci", "check:browser"]
 
 # Loads the web app's home page from wrangler dev in a headless Chrome and
 # fails on a failed request, a console error, an uncaught exception or
