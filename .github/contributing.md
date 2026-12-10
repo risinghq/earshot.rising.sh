@@ -41,14 +41,15 @@ mise run start
 
 ## Check your change
 
-| Task                                           | Command          |
-| ---------------------------------------------- | ---------------- |
-| Lint: rustfmt, clippy, Markdown, YAML and JSON | `mise run lint`  |
-| Repair what a tool can, and format             | `mise run fix`   |
-| Test                                           | `mise run test`  |
-| Everything [CI](workflows/ci.yml) runs         | `mise run check` |
+| Task                                               | Command          |
+| -------------------------------------------------- | ---------------- |
+| Lint: rustfmt, clippy, Markdown, YAML and JSON     | `mise run lint`  |
+| Repair what a tool can, and format                 | `mise run fix`   |
+| Test                                               | `mise run test`  |
+| Everything [CI](workflows/ci.yml) runs             | `mise run ci`    |
+| CI, plus the home page in a headless browser (cap) | `mise run check` |
 
-`mise run check` never writes files. Run `mise run fix` first.
+`mise run ci` and `mise run check` never write files. Run `mise run fix` first.
 
 The tests need no credentials and no network. To measure coverage, as
 [`coverage.yml`](workflows/coverage.yml) does, run `mise run coverage`. It
