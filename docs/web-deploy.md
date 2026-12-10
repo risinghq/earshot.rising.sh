@@ -14,20 +14,20 @@ Wrangler in:
 ```sh
 cd apps/web
 mise install
-npx wrangler login
+bunx wrangler login
 ```
 
 Create the D1 database and copy the returned database ID:
 
 ```sh
 cd apps/web
-npx wrangler d1 create music-stats
+bunx wrangler d1 create music-stats
 ```
 
 Create the KV namespace and copy the returned namespace ID:
 
 ```sh
-npx wrangler kv namespace create CACHE
+bunx wrangler kv namespace create CACHE
 ```
 
 Replace `REPLACE_WITH_D1_DATABASE_ID` and `REPLACE_WITH_KV_NAMESPACE_ID` in
@@ -39,12 +39,12 @@ bindings named `DB` and `CACHE`.
 From `apps/web/`, apply the migration to the remote database:
 
 ```sh
-npx wrangler d1 migrations apply music-stats --remote
+bunx wrangler d1 migrations apply music-stats --remote
 ```
 
 The migration creates the complete schema used by the current and later web
 milestones. Do not edit a deployed migration. When the schema changes, edit
-`src/platform/db/schema.ts` and run `npm run db:generate` to write the next
+`src/platform/db/schema.ts` and run `bun run db:generate` to write the next
 migration.
 
 After this first setup, the `web` workflow applies new migrations on each push
@@ -94,8 +94,8 @@ secret leaves the others signed in. Copy the app's **Client ID** from the same
 page. Store both as Worker secrets, from `apps/web/`:
 
 ```sh
-npx wrangler secret put GITHUB_CLIENT_ID
-npx wrangler secret put GITHUB_CLIENT_SECRET
+bunx wrangler secret put GITHUB_CLIENT_ID
+bunx wrangler secret put GITHUB_CLIENT_SECRET
 ```
 
 Local development uses its own client secret, generated the same way, and the
@@ -150,8 +150,8 @@ The `routes` entry in `apps/web/wrangler.jsonc` attaches `earshot.rising.sh` and
 same Cloudflare account, then deploy from the repository root:
 
 ```sh
-npm --prefix apps/web ci
-npm --prefix apps/web run deploy
+bun install --cwd apps/web --frozen-lockfile
+bun run --cwd apps/web deploy
 ```
 
 Cloudflare creates the DNS record and certificate for the custom domain. Check
@@ -179,8 +179,8 @@ Copy the app's client ID and client secret and store them as Worker secrets,
 from `apps/web/`:
 
 ```sh
-npx wrangler secret put SPOTIFY_CLIENT_ID
-npx wrangler secret put SPOTIFY_CLIENT_SECRET
+bunx wrangler secret put SPOTIFY_CLIENT_ID
+bunx wrangler secret put SPOTIFY_CLIENT_SECRET
 ```
 
 The refresh tokens and YouTube Music cookies live in `sources.secret`, AES-GCM
@@ -189,7 +189,7 @@ it too:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))" \
-  | npx wrangler secret put SOURCE_ENCRYPTION_KEY
+  | bunx wrangler secret put SOURCE_ENCRYPTION_KEY
 ```
 
 For local development put the same values in `apps/web/.dev.vars`, and do not
@@ -224,7 +224,7 @@ create the token after the user has a `ytmusic` source.
 Add the source if the user does not have one yet:
 
 ```sh
-npx wrangler d1 execute music-stats --remote --command \
+bunx wrangler d1 execute music-stats --remote --command \
   "INSERT INTO sources (user_id, kind) VALUES ((SELECT id FROM users WHERE name = 'alice'), 'ytmusic');"
 ```
 
@@ -238,7 +238,7 @@ node scripts/make-token.mjs 1
 Paste the printed `INSERT` into a remote execute:
 
 ```sh
-npx wrangler d1 execute music-stats --remote --command \
+bunx wrangler d1 execute music-stats --remote --command \
   "INSERT INTO tokens (source_id, hash, hint, created_at) VALUES (1, X'...', '....', unixepoch());"
 ```
 
@@ -267,7 +267,7 @@ price of $5, then create a **checkout link** for it and set its success URL to
 `apps/web/`:
 
 ```sh
-npx wrangler secret put POLAR_CHECKOUT_LINK
+bunx wrangler secret put POLAR_CHECKOUT_LINK
 ```
 
 The settings page reads the link from `POLAR_CHECKOUT_LINK` and appends
@@ -279,7 +279,7 @@ Under **Settings → Webhooks**, add an endpoint pointing at
 `order.refunded`. Copy the endpoint's signing secret (`whsec_...`) and store it:
 
 ```sh
-npx wrangler secret put POLAR_WEBHOOK_SECRET
+bunx wrangler secret put POLAR_WEBHOOK_SECRET
 ```
 
 The webhook reads the user id from the order's `metadata.reference_id`. It marks
@@ -292,8 +292,8 @@ Intro clips come from the antra fetch pipeline at `https://antra.hoshi.cfd`. The
 Worker needs its credentials:
 
 ```sh
-npx wrangler secret put ANTRA_USERNAME
-npx wrangler secret put ANTRA_PASSWORD
+bunx wrangler secret put ANTRA_USERNAME
+bunx wrangler secret put ANTRA_PASSWORD
 ```
 
 `ANTRA_BASE` overrides the base URL. `INTRO_SECONDS` sets the clip length, 10
@@ -312,8 +312,8 @@ Polar cannot reach `localhost`, so the Polar CLI forwards the sandbox's webhook
 events to the local Worker. Sign in to the sandbox and start the forwarder:
 
 ```sh
-npx @polar-sh/cli auth login --sandbox
-npx @polar-sh/cli webhook listen http://localhost:8787/billing/webhook
+bunx @polar-sh/cli auth login --sandbox
+bunx @polar-sh/cli webhook listen http://localhost:8787/billing/webhook
 ```
 
 The forwarder prints its own signing secret. Put it in `apps/web/.dev.vars` with
@@ -328,7 +328,7 @@ ANTRA_PASSWORD=password
 ```
 
 The forwarder's secret has no `whsec_` prefix and signs with its UTF-8 bytes;
-the Worker accepts both forms. Run `npm run dev`, sign in, and buy Earshot+ from
+the Worker accepts both forms. Run `bun run dev`, sign in, and buy Earshot+ from
 the settings page with the test card `4242 4242 4242 4242`, any future expiry
 and any CVC. Polar refuses an `example.com` email. The forwarder logs
 `order.paid 200 OK` and the user turns `paid`.
@@ -337,6 +337,6 @@ To skip the checkout, send a signed event for user 1 straight through the
 forwarder:
 
 ```sh
-npx @polar-sh/cli webhook trigger order.paid \
+bunx @polar-sh/cli webhook trigger order.paid \
   --override 'data.metadata={"reference_id":"1"}'
 ```

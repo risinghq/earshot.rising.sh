@@ -10,7 +10,7 @@ Run it locally:
 
 ```sh
 cd apps/web/bench
-npx wrangler dev
+bunx wrangler dev
 ```
 
 It needs `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and

@@ -18,7 +18,7 @@
   "triggers": { "crons": ["* * * * *"] },
   // vite build writes the browser assets here; wrangler runs it before dev
   // and deploy.
-  "build": { "command": "npm run build" },
+  "build": { "command": "bun run build" },
   "assets": { "directory": "./dist" },
   "d1_databases": [
     {

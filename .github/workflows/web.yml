@@ -25,12 +25,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run db:check
-      - run: npm test
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run db:check
+      - run: bun run test
 
   deploy:
     if: github.event_name == 'push'
@@ -43,11 +43,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - run: npm ci
-      - run: npm test
+      - run: bun install --frozen-lockfile
+      - run: bun run test
       # The Worker reads the new schema as soon as it deploys, so the
       # migrations land first. Migrations only add, so old code keeps working.
-      - run: npx wrangler d1 migrations apply DB --remote
+      - run: bunx wrangler d1 migrations apply DB --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -60,7 +60,7 @@ jobs:
             const secrets = Object.fromEntries(set.map((name) => [name, process.env[name]]));
             process.stdout.write(JSON.stringify(secrets));
           ' > "$RUNNER_TEMP/secrets.json"
-          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
+          bunx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

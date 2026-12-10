@@ -156,7 +156,7 @@ pages while the header and the tab bar stay put, except under
 ### Browser assets
 
 `vite build` turns `client/` into `dist/`, and wrangler runs it before `dev` and
-`deploy`; `npm test` and `npm run typecheck` run it first too. Vite minifies
+`deploy`; `bun run test` and `bun run typecheck` run it first too. Vite minifies
 every file and names it by its content hash under `/assets/`, so
 `public/_headers` marks that path `immutable` for a year: a returning visitor
 fetches a file again only after it changed. The Worker reads the hashed names
@@ -192,7 +192,7 @@ sides. The solo page (`client/solo.ts`), the matchmaker (`client/match.ts`) and
 page that already works, and Solid's runtime would add 16 kB gzipped to each
 without drawing anything. `client/tsconfig.json` typechecks the browser code
 with Solid's JSX, `test/tsconfig.json` adds the test runtime's and Vite's types
-to the Worker's, and `npm run typecheck` runs all three projects. Markup only
+to the Worker's, and `bun run typecheck` runs all three projects. Markup only
 the server can build, such as the sign-in links, comes in a `<template>` the
 components copy from. The components' tests run in happy-dom, a second vitest
 project beside the workerd one.
@@ -208,11 +208,11 @@ TypeScript and snake_case in SQL. `src/platform/db/index.ts` holds one query
 builder per D1 binding and `batchWrites`, which runs a list of writes in
 batches.
 
-`npm run db:generate` diffs the schema against the last migration's snapshot and
+`bun run db:generate` diffs the schema against the last migration's snapshot and
 writes `migrations/<timestamp>_<name>/migration.sql`. CI runs
-`npm run db:check`, which fails when the schema has a change no migration holds.
+`bun run db:check`, which fails when the schema has a change no migration holds.
 Drizzle does not model triggers: a trigger goes in an empty migration from
-`npx drizzle-kit generate --custom --name <name>`. Migrations 0001 to 0022 are
+`bunx drizzle-kit generate --custom --name <name>`. Migrations 0001 to 0022 are
 flat files from before Drizzle, and production recorded them by those names. The
 `20261124141330_baseline` folder runs nothing; its snapshot is the schema they
 built. `migrations_pattern` in `wrangler.jsonc` applies both shapes in order.
@@ -1597,7 +1597,7 @@ a fork on a free account meets it: a request over a Free daily limit fails until
 limits. The local figures come from `apps/web/test/bench.test.ts`, which runs a
 recorded 150-play Spotify recently-played page
 (`apps/web/test/fixtures/spotify-recently-played.json`) through the pull in the
-Vitest workerd pool; `PULL_BENCH=1 npx vitest run bench` runs it, and the
+Vitest workerd pool; `PULL_BENCH=1 bunx vitest run bench` runs it, and the
 default suite skips it. The deployed figures are `wrangler tail` output from
 milestone 1 and from the `apps/web/bench/` worker, which splits a pull into one
 route per stage.
