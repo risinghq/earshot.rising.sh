@@ -1,11 +1,11 @@
 import * as v from "valibot";
+import { sealTokens } from "../src/listening/spotify";
 import {
   playInputs,
   pullSpotify,
   RecentlyPlayedSchema,
-  sealTokens,
   type RecentlyPlayed,
-} from "../src/listening/spotify";
+} from "../src/listening/spotify-pull";
 import { markDuplicates } from "../src/listening/duplicates";
 import { resolvePageTracks, storeListens } from "../src/listening/matching";
 import { eq } from "drizzle-orm";

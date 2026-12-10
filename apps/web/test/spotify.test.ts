@@ -5,12 +5,8 @@ import { app } from "../src/app";
 import { readPage } from "./html";
 import { network } from "./network";
 import { openSession, sessionCookie } from "./sessions";
-import {
-  openTokens,
-  playInputs,
-  pullSpotify,
-  sealTokens,
-} from "../src/listening/spotify";
+import { openTokens, sealTokens } from "../src/listening/spotify";
+import { playInputs, pullSpotify } from "../src/listening/spotify-pull";
 import { database, t } from "../src/platform/db";
 import fixture from "./fixtures/spotify-recently-played.json";
 

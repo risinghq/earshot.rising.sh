@@ -7,7 +7,7 @@ import {
   maxSourcesPerPull,
   nextUtcMidnight,
 } from "./pull";
-import { pullSpotify } from "./spotify";
+import { pullSpotify } from "./spotify-pull";
 import { pullYouTube } from "./ytmusic";
 import type { Env } from "../env";
 
