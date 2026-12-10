@@ -4,7 +4,7 @@
 // referenced and block its eviction.
 import { env, SELF } from "cloudflare:test";
 import { expect, vi } from "vitest";
-import { seedCatalog } from "./catalog";
+import { seedCatalog } from "./seed-catalog";
 import { deezerTracks, network } from "./network";
 
 export type Message = Record<string, unknown>;

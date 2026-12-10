@@ -1,10 +1,11 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { seedCatalog } from "./catalog";
+import { cookieFrom } from "./cookies";
 import { readPage } from "./html";
+import { seedCatalog } from "./seed-catalog";
 import { deezerTracks, network } from "./network";
-import { sha256Bytes } from "../src/account/auth";
+import { openSession } from "./sessions";
 import { database } from "../src/platform/db";
 import { forYouCold, forYouMix } from "../src/play/catalog/foryou";
 import { getGame, putGame, type Game } from "../src/play/game/game";
@@ -64,23 +65,15 @@ async function startForYou() {
   return location.slice(6);
 }
 
-const playIdOf = (response: Response) =>
-  `__Host-play-id=${/__Host-play-id=([^;]+)/.exec(response.headers.get("set-cookie") ?? "")?.[1]}`;
+const playIdOf = (response: Response) => cookieFrom(response, "__Host-play-id");
 
 async function seedSession(githubId: number, name: string) {
-  const session = `sess_${name.repeat(4)}`;
-  const now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(
-    "INSERT INTO users (id, github_id, name, created_at) VALUES (?1, ?2, ?3, ?4)",
+    "INSERT INTO users (id, github_id, name, created_at) VALUES (1, ?1, ?2, ?3)",
   )
-    .bind(1, githubId, name, now)
+    .bind(githubId, name, Math.floor(Date.now() / 1000))
     .run();
-  await env.DB.prepare(
-    "INSERT INTO sessions (hash, user_id, expires_at) VALUES (?1, 1, ?2)",
-  )
-    .bind(await sha256Bytes(session), now + 86400)
-    .run();
-  return `__Host-session=${session}`;
+  return openSession(1);
 }
 
 describe("the For you mix", () => {

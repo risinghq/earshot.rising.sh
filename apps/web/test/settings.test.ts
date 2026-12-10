@@ -2,14 +2,17 @@ import { env } from "cloudflare:test";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
+import { sha256Bytes as sha256 } from "../src/account/auth";
 import { database } from "../src/platform/db";
 import { sourceRemovalStatements } from "../src/listening/totals";
+import { cookieValue, setCookies } from "./cookies";
 import { readPage, textAt, type ReadPage } from "./html";
 import { network } from "./network";
+import { openSession, sessionCookie } from "./sessions";
 
 const now = Math.floor(Date.now() / 1000);
 const origin = "https://earshot.rising.sh";
-const session = `sess_${"s".repeat(40)}`;
+const signedIn = sessionCookie(1);
 
 const testEnv = () => ({
   DB: env.DB,
@@ -18,23 +21,17 @@ const testEnv = () => ({
   GITHUB_CLIENT_SECRET: "test-client-secret",
 });
 
-async function sha256(value: string) {
-  return new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
-  );
+async function addAlice() {
+  await env.DB.prepare(
+    "INSERT INTO users (id, github_id, name, created_at) VALUES (1, 1000, 'alice', ?1)",
+  )
+    .bind(now)
+    .run();
 }
 
-async function seedUser(name = "alice", userId = 1) {
-  await env.DB.prepare(
-    "INSERT INTO users (id, github_id, name, created_at) VALUES (?1, ?2, ?3, ?4)",
-  )
-    .bind(userId, userId * 1000, name, now)
-    .run();
-  await env.DB.prepare(
-    "INSERT INTO sessions (hash, user_id, expires_at) VALUES (?1, ?2, ?3)",
-  )
-    .bind(await sha256(session), userId, now + 30 * 86400)
-    .run();
+async function seedUser() {
+  await addAlice();
+  await openSession(1);
 }
 
 async function seedPlays(userId = 1, sourceId = 10, count = 3) {
@@ -56,7 +53,7 @@ async function seedPlays(userId = 1, sourceId = 10, count = 3) {
 function get(path: string, headers: Record<string, string> = {}) {
   return app.fetch(
     new Request(`${origin}${path}`, {
-      headers: { cookie: `__Host-session=${session}`, ...headers },
+      headers: { cookie: `${signedIn}`, ...headers },
     }),
     testEnv() as never,
   );
@@ -67,7 +64,7 @@ function post(path: string, fields: Record<string, string>, headers = {}) {
     new Request(`${origin}${path}`, {
       method: "POST",
       headers: {
-        cookie: `__Host-session=${session}`,
+        cookie: `${signedIn}`,
         "content-type": "application/x-www-form-urlencoded",
         origin,
         ...headers,
@@ -107,16 +104,8 @@ describe("session and origin", () => {
   });
 
   it("rejects an expired session", async () => {
-    await env.DB.prepare(
-      "INSERT INTO users (id, github_id, name, created_at) VALUES (1, 1, 'alice', ?1)",
-    )
-      .bind(now)
-      .run();
-    await env.DB.prepare(
-      "INSERT INTO sessions (hash, user_id, expires_at) VALUES (?1, 1, ?2)",
-    )
-      .bind(await sha256(session), now - 10)
-      .run();
+    await addAlice();
+    await openSession(1, now - 10);
     const response = await get("/settings");
     expect(response.status).toBe(200);
     expect((await read(response)).text).toContain(
@@ -146,7 +135,7 @@ describe("session and origin", () => {
       new Request(`${origin}/settings/profile`, {
         method: "POST",
         headers: {
-          cookie: `__Host-session=${session}`,
+          cookie: `${signedIn}`,
           "content-type": "application/x-www-form-urlencoded",
           ...extra,
         },
@@ -176,10 +165,10 @@ describe("session and origin", () => {
     await seedUser();
     const response = await post("/settings/sign-out", {});
     expect(response.status).toBe(303);
-    const cleared = response.headers.get("set-cookie") ?? "";
-    expect(cleared).toContain("__Host-session=;");
-    expect(cleared).toContain("Max-Age=0");
-    expect(cleared).toContain("Path=/");
+    const cleared = setCookies(response).get("__Host-session");
+    expect(cleared?.value).toBe("");
+    expect(cleared?.attributes.get("max-age")).toBe("0");
+    expect(cleared?.attributes.get("path")).toBe("/");
     expect(await count("sessions")).toBe(0);
   });
 });
@@ -347,13 +336,11 @@ describe("upload tokens", () => {
     await seedUser();
     const response = await post("/settings/tokens", { kind: "ytmusic" });
     expect(response.status).toBe(303);
-    const issued = /__Host-issued-token=([^;]*)/.exec(
-      response.headers.get("set-cookie") ?? "",
-    )?.[1];
+    const issued = cookieValue(response, "__Host-issued-token");
     const shown = /msu_[A-Za-z0-9_-]{43}/.exec(issued ?? "")?.[0];
     expect(shown).toBeTruthy();
     const flashed = await get("/settings", {
-      cookie: `__Host-session=${session}; __Host-issued-token=${issued}`,
+      cookie: `${signedIn}; __Host-issued-token=${issued}`,
     });
     expect((await read(flashed)).inputs).toContainEqual({
       label: "New upload token",
@@ -400,11 +387,12 @@ describe("scrobbler tokens", () => {
     await seedUser();
     const response = await post("/settings/tokens", { kind: "listenbrainz" });
     expect(response.status).toBe(303);
-    const cookies = response.headers.get("set-cookie") ?? "";
-    const issued = /__Host-issued-token=([^;]*)/.exec(cookies)?.[1];
+    const issued = cookieValue(response, "__Host-issued-token");
     const shown = /msu_[A-Za-z0-9_-]{43}/.exec(issued ?? "")?.[0];
     expect(shown).toBeTruthy();
-    expect(cookies).toContain("__Host-issued-token-kind=listenbrainz");
+    expect(cookieValue(response, "__Host-issued-token-kind")).toBe(
+      "listenbrainz",
+    );
 
     const source = await env.DB.prepare(
       "SELECT id FROM sources WHERE user_id = 1 AND kind = 'listenbrainz'",
@@ -419,7 +407,7 @@ describe("scrobbler tokens", () => {
     expect(new Uint8Array(stored?.hash ?? [])).toEqual(await sha256(shown!));
 
     const page = await get("/settings", {
-      cookie: `__Host-session=${session}; __Host-issued-token=${issued}; __Host-issued-token-kind=listenbrainz`,
+      cookie: `${signedIn}; __Host-issued-token=${issued}; __Host-issued-token-kind=listenbrainz`,
     });
     expect((await read(page)).inputs).toContainEqual({
       label: "New scrobbler token",
@@ -602,10 +590,7 @@ describe("deletion", () => {
       testEnv() as never,
     );
     expect(callback.status).toBe(303);
-    const cookie =
-      /__Host-session=([^;]*)/.exec(
-        callback.headers.get("set-cookie") ?? "",
-      )?.[1] ?? "";
+    const cookie = cookieValue(callback, "__Host-session") ?? "";
     const authed = (path: string, fields: Record<string, string>) =>
       app.fetch(
         new Request(`${origin}${path}`, {

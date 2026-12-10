@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { database } from "../src/platform/db";
-import { seedCatalog } from "./catalog";
+import { seedCatalog } from "./seed-catalog";
 import { forYouMix } from "../src/play/catalog/foryou";
 import {
   applyOutcomes,

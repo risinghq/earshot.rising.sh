@@ -1,10 +1,11 @@
 import { env } from "cloudflare:test";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/app";
-import { seedCatalog } from "./catalog";
+import { seedCatalog } from "./seed-catalog";
 import { readPage, textAt, type ReadPage } from "./html";
 import { network } from "./network";
+import { openSession } from "./sessions";
 import { eraMinTracks } from "../src/play/catalog/pool";
 import {
   advance,
@@ -41,7 +42,7 @@ const appleChartEntry = (i: number) => ({
   artworkUrl100: `https://img.example/${i}.jpg`,
 });
 
-function stubFetch(
+function answerJson(
   handlers: Array<[RegExp, unknown | ((url: string) => unknown)]>,
 ) {
   network.use(
@@ -108,20 +109,12 @@ async function next(id: string) {
 }
 
 async function signedIn(name: string) {
-  const token = `sess_1_${"s".repeat(30)}`;
-  const hash = new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)),
-  );
-  const now = Math.floor(Date.now() / 1000);
-  await env.DB.batch([
-    env.DB.prepare(
-      "INSERT INTO users (id, github_id, name, is_public, created_at) VALUES (1, 1, ?1, 1, ?2)",
-    ).bind(name, now),
-    env.DB.prepare(
-      "INSERT INTO sessions (hash, user_id, expires_at) VALUES (?1, 1, ?2)",
-    ).bind(hash, now + 86400),
-  ]);
-  return `__Host-session=${token}`;
+  await env.DB.prepare(
+    "INSERT INTO users (id, github_id, name, is_public, created_at) VALUES (1, 1, ?1, 1, ?2)",
+  )
+    .bind(name, Math.floor(Date.now() / 1000))
+    .run();
+  return openSession(1);
 }
 
 const get = (path: string) =>
@@ -136,8 +129,13 @@ const picks = (page: ReadPage) =>
     .find((form) => form.action.endsWith("/answer"))!
     .buttons.map((button) => button.value);
 
+// Rounds are scored by the server's clock. A frozen Date makes the elapsed
+// time a test sets up the elapsed time the route measures.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-20T12:00:00Z") });
+});
 afterEach(() => {
-  vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe("the play hub", () => {
@@ -253,7 +251,7 @@ describe("the play hub", () => {
         title: `Song ${i}`,
       })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/(\d+)/,
         (url: string) => {
@@ -277,7 +275,7 @@ describe("the play hub", () => {
       "pop",
       [1, 2, 3, 4, 5, 6].map((i) => ({ id: i, title: `Track ${i}` })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -306,7 +304,7 @@ describe("the play hub", () => {
         artist: `Band ${i}`,
       })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -333,7 +331,7 @@ describe("the play hub", () => {
     await env.DB.prepare(
       "UPDATE catalog_tracks SET work = 'Bubblegum Crisis', theme = 'OP2'",
     ).run();
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -357,7 +355,7 @@ describe("the play hub", () => {
         title: i === 1 ? "Secret Song" : `Other ${i}`,
       })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => {
@@ -384,7 +382,7 @@ describe("the play hub", () => {
       "pop",
       [1, 2, 3, 4].map((i) => ({ id: i, title: `Song ${i}` })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -419,7 +417,7 @@ describe("the play hub", () => {
       "pop",
       [1, 2, 3, 4, 5, 6].map((i) => ({ id: i, title: `Song ${i}` })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -476,7 +474,7 @@ describe("the play hub", () => {
       "pop",
       [1, 2, 3, 4].map((i) => ({ id: i, title: `Song ${i}` })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -517,7 +515,7 @@ describe("the play hub", () => {
         title: i === 1 ? "Known Song" : `Filler ${i}`,
       })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => {
@@ -552,7 +550,7 @@ describe("the play hub", () => {
         artist: `Artist ${i}`,
       })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) =>
@@ -581,7 +579,7 @@ describe("the play hub", () => {
         title: `Song ${i}`,
       })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -681,7 +679,7 @@ describe("the play hub", () => {
         title: i === 1 ? "Only Song" : `Rest ${i}`,
       })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => {
@@ -769,7 +767,7 @@ describe("the round clock", () => {
       "pop",
       [1, 2, 3, 4].map((i) => ({ id: i, title: `Song ${i}` })),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/\d+/,
         (url: string) => deezerTrack(Number(/track\/(\d+)/.exec(url)![1]), "x"),
@@ -959,7 +957,7 @@ describe("preview resolution", () => {
   });
 
   it("rejects a search hit by another artist and skips the track", async () => {
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/search/,
         {
@@ -1079,7 +1077,7 @@ describe("preview resolution", () => {
   });
 
   it("still skips a candidate whose Deezer error is not a quota", async () => {
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/(\d+)/,
         (url: string) =>
@@ -1116,7 +1114,7 @@ describe("preview resolution", () => {
     const dead = new Set(
       built.candidates.slice(0, 15).map((candidate) => candidate.deezerId),
     );
-    stubFetch([
+    answerJson([
       [
         /api\.deezer\.com\/track\/(\d+)/,
         (url: string) => {

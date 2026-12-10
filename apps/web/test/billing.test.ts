@@ -4,11 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import { app } from "../src/app";
 import { clipUrl, roundClip } from "../src/play/game/clip";
 import type { Env } from "../src/env";
+import { readPage, type ReadPage } from "./html";
 import { deezerTracks, network } from "./network";
+import { openSession, sessionCookie } from "./sessions";
 
 const origin = "https://earshot.rising.sh";
 const now = Math.floor(Date.now() / 1000);
-const session = `sess_${"s".repeat(40)}`;
+const cookie = sessionCookie(1);
 const webhookSecret = `whsec_${btoa("w".repeat(32))}`;
 const clipKey = btoa("a".repeat(32));
 
@@ -23,24 +25,13 @@ const testEnv = (extra: Record<string, string> = {}) =>
     ...extra,
   }) as unknown as Env;
 
-async function sha256(value: string) {
-  return new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
-  );
-}
-
 async function seedUser(userId = 1, githubId = 1000, withSession = true) {
   await env.DB.prepare(
     "INSERT INTO users (id, github_id, name, created_at) VALUES (?1, ?2, ?3, ?4)",
   )
     .bind(userId, githubId, `user${userId}`, now)
     .run();
-  if (withSession)
-    await env.DB.prepare(
-      "INSERT INTO sessions (hash, user_id, expires_at) VALUES (?1, ?2, ?3)",
-    )
-      .bind(await sha256(session), userId, now + 30 * 86400)
-      .run();
+  if (withSession) await openSession(userId);
 }
 
 const tierOf = async (userId: number) =>
@@ -187,7 +178,7 @@ describe("admin tier grant", () => {
       app.fetch(
         new Request(`${origin}/admin/users/2/tier`, {
           method: "POST",
-          headers: { cookie: `__Host-session=${session}`, origin },
+          headers: { cookie, origin },
           body: new URLSearchParams({ tier }),
         }),
         testEnv(),
@@ -204,7 +195,7 @@ describe("admin tier grant", () => {
     const response = await app.fetch(
       new Request(`${origin}/admin/users/2/tier`, {
         method: "POST",
-        headers: { cookie: `__Host-session=${session}`, origin },
+        headers: { cookie, origin },
         body: new URLSearchParams({ tier: "paid" }),
       }),
       testEnv(),
@@ -215,17 +206,21 @@ describe("admin tier grant", () => {
 });
 
 describe("settings tier block", () => {
+  const purchase = (page: ReadPage) =>
+    page.links.find((link) => link.label === "Get Earshot+");
+
   it("shows the purchase link carrying the user id", async () => {
     await seedUser();
     const response = await app.fetch(
       new Request(`${origin}/settings`, {
-        headers: { cookie: `__Host-session=${session}`, origin },
+        headers: { cookie, origin },
       }),
       testEnv(),
     );
-    const html = await response.text();
-    expect(html).toContain("Get Earshot+");
-    expect(html).toContain("test_link?reference_id=1");
+    const page = await readPage(await response.text(), origin);
+    expect(purchase(page)?.href).toBe(
+      "https://polar.sh/test_link?reference_id=1",
+    );
   });
 
   it("shows the supporter badge to a paid user", async () => {
@@ -233,13 +228,13 @@ describe("settings tier block", () => {
     await env.DB.prepare("UPDATE users SET tier = 'paid' WHERE id = 1").run();
     const response = await app.fetch(
       new Request(`${origin}/settings`, {
-        headers: { cookie: `__Host-session=${session}`, origin },
+        headers: { cookie, origin },
       }),
       testEnv(),
     );
-    const html = await response.text();
-    expect(html).toContain("Supporter");
-    expect(html).not.toContain("Get Earshot+");
+    const page = await readPage(await response.text(), origin);
+    expect(page.text).toContain("Supporter");
+    expect(purchase(page)).toBeUndefined();
   });
 });
 

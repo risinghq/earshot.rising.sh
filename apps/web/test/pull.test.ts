@@ -1,4 +1,5 @@
 import { env } from "cloudflare:test";
+import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import migrations from "virtual:web-migrations";
 import worker from "../src/index";
@@ -8,6 +9,7 @@ import { sealTokens } from "../src/listening/spotify";
 import { eq } from "drizzle-orm";
 import { database, t } from "../src/platform/db";
 import fixture from "./fixtures/spotify-recently-played.json";
+import { network } from "./network";
 
 const now = Math.floor(Date.now() / 1000);
 const key = btoa(
@@ -49,11 +51,20 @@ async function sourceRow() {
     .get())!;
 }
 
-const playsBody = () =>
-  new Response(JSON.stringify({ items: fixture.items.slice(0, 1) }), {
-    status: 200,
-    headers: { "content-type": "application/json" },
-  });
+// Spotify's recently-played endpoint answers every pull with `answer` and
+// counts the pulls it served.
+function spotifyAnswers(answer: () => Response) {
+  const served = { pulls: 0 };
+  network.use(
+    http.get("https://api.spotify.com/v1/me/player/recently-played", () => {
+      served.pulls += 1;
+      return answer();
+    }),
+  );
+  return served;
+}
+
+const onePlay = () => HttpResponse.json({ items: fixture.items.slice(0, 1) });
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -62,7 +73,7 @@ afterEach(() => {
 describe("pull scheduling", () => {
   it("is due again in 20 minutes after a pull with plays", async () => {
     await seedUser();
-    vi.spyOn(globalThis, "fetch").mockImplementation(async () => playsBody());
+    spotifyAnswers(onePlay);
     await pullDueSources(testEnv() as never, now);
     const source = await sourceRow();
     expect(source.nextPullAt).toBe(now + 20 * 60);
@@ -89,18 +100,14 @@ describe("pull scheduling", () => {
     )
       .bind(now, due, secret)
       .run();
-    const fetcher = vi
-      .spyOn(globalThis, "fetch")
-      .mockImplementation(async () => playsBody());
+    const spotify = spotifyAnswers(onePlay);
     await pullDueSources(testEnv() as never, now);
-    expect(fetcher).toHaveBeenCalledTimes(maxSourcesPerPull);
+    expect(spotify.pulls).toBe(maxSourcesPerPull);
   });
 
   it("backs off failed pulls exponentially up to an hour", async () => {
     await seedUser();
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(
-      new Error("Spotify unavailable"),
-    );
+    spotifyAnswers(() => new HttpResponse(null, { status: 503 }));
     let pullAt = now;
     const gaps = [];
     for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -128,7 +135,7 @@ describe("pull scheduling", () => {
           bind: () => ({ all: fail, run: fail, first: fail, raw: fail }),
         }) as unknown as D1PreparedStatement,
     );
-    const fetcher = vi.spyOn(globalThis, "fetch");
+    const spotify = spotifyAnswers(onePlay);
     await pullDueSources(testEnv() as never, now);
     const keys = await env.CACHE.list();
     const midnight = Math.floor(now / 86400) * 86400 + 86400;
@@ -141,12 +148,12 @@ describe("pull scheduling", () => {
     prepare.mockClear();
     await pullDueSources(testEnv() as never, now + 60);
     expect(prepare).not.toHaveBeenCalled();
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(spotify.pulls).toBe(0);
   });
 
   it("runs a due source through the Worker scheduled handler", async () => {
     await seedUser();
-    vi.spyOn(globalThis, "fetch").mockImplementation(async () => playsBody());
+    spotifyAnswers(onePlay);
     await worker.scheduled(
       {
         cron: "* * * * *",

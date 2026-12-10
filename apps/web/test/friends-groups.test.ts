@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { readPage, type ReadPage } from "./html";
+import { openSession } from "./sessions";
 
 const now = Math.floor(Date.now() / 1000);
 const origin = "https://earshot.rising.sh";
@@ -11,12 +12,6 @@ const testEnv = () => ({
   CACHE: env.CACHE,
 });
 
-async function sha256(value: string) {
-  return new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
-  );
-}
-
 async function seedUser(id: number, name: string, isPublic = 1) {
   await env.DB.prepare(
     `INSERT INTO users (id, github_id, name, is_public, created_at)
@@ -24,13 +19,7 @@ async function seedUser(id: number, name: string, isPublic = 1) {
   )
     .bind(id, id * 1000, name, isPublic, now)
     .run();
-  const session = `sess_${name}_${"s".repeat(30)}`;
-  await env.DB.prepare(
-    "INSERT INTO sessions (hash, user_id, expires_at) VALUES (?1, ?2, ?3)",
-  )
-    .bind(await sha256(session), id, now + 30 * 86400)
-    .run();
-  return session;
+  return openSession(id);
 }
 
 function request(
@@ -39,7 +28,7 @@ function request(
   options: { method?: string; fields?: Record<string, string> } = {},
 ) {
   const headers: Record<string, string> = { origin };
-  if (session !== null) headers.cookie = `__Host-session=${session}`;
+  if (session !== null) headers.cookie = session;
   return app.fetch(
     new Request(`${origin}${path}`, {
       method: options.method ?? (options.fields ? "POST" : "GET"),

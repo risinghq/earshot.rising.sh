@@ -10,12 +10,16 @@ export { Matchmaker } from "./play/match/match";
 export { Room } from "./play/room/room";
 export { SoloGame } from "./play/solo/store";
 
-const scheduled: ExportedHandlerScheduledHandler<Env> = async (_, env) => {
-  await pullDueSources(env);
-  await refreshCatalog(env);
-  await rebuildRatings(env);
+const scheduled: ExportedHandlerScheduledHandler<Env> = async (
+  controller,
+  env,
+) => {
+  const now = Math.floor(controller.scheduledTime / 1000);
+  await pullDueSources(env, now);
+  await refreshCatalog(env, now);
+  await rebuildRatings(env, undefined, now);
   await warmChartCache(env);
-  await fillImages(env);
+  await fillImages(env, now);
 };
 
 export default {

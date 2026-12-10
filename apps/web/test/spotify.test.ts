@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/app";
 import { readPage } from "./html";
 import { network } from "./network";
+import { openSession, sessionCookie } from "./sessions";
 import {
   openTokens,
   playInputs,
@@ -15,7 +16,6 @@ import fixture from "./fixtures/spotify-recently-played.json";
 
 const now = Math.floor(Date.now() / 1000);
 const origin = "https://music.rising.sh";
-const session = `sess_${"s".repeat(40)}`;
 const key = btoa(
   String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))),
 );
@@ -28,23 +28,13 @@ const testEnv = () => ({
   SOURCE_ENCRYPTION_KEY: key,
 });
 
-async function sha256(value: string) {
-  return new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
-  );
-}
-
 async function seedUser() {
   await env.DB.prepare(
     "INSERT INTO users (id, github_id, name, created_at) VALUES (1, 1, 'alice', ?1)",
   )
     .bind(now)
     .run();
-  await env.DB.prepare(
-    "INSERT INTO sessions (hash, user_id, expires_at) VALUES (?1, 1, ?2)",
-  )
-    .bind(await sha256(session), now + 30 * 86400)
-    .run();
+  await openSession(1);
 }
 
 async function seedSource(tokens: object, extra = "") {
@@ -61,7 +51,7 @@ async function sourceRow() {
   return (await database(env.DB).select().from(t.sources).get())!;
 }
 
-const cookie = `__Host-session=${session}`;
+const cookie = sessionCookie(1);
 
 function callback(query: string, state: string | null) {
   return app.fetch(
