@@ -6,11 +6,14 @@ use std::sync::LazyLock;
 // A browser keeps a Google session alive by posting to RotateCookies every few
 // minutes and keeping the short-lived __Secure-*PSIDTS and SIDCC cookies it
 // gets back. A pasted cookie that never does this is signed out within days.
-// The body and headers are the ones the browser's RotateCookiesPage sends; the
-// web app's listening/google-cookie.ts sends the same request.
-pub const DEFAULT_ROTATE_URL: &str = "https://accounts.google.com/RotateCookies";
+// The body and headers are the ones youtube.com's RotateCookiesPage frame
+// sends; the web app's listening/google-cookie.ts sends the same request.
+// youtube.com holds its own copy of the session cookies, so they rotate on
+// accounts.youtube.com; accounts.google.com answers them with 401.
+pub const DEFAULT_ROTATE_URL: &str = "https://accounts.youtube.com/RotateCookies";
+const ROTATE_ORIGIN: &str = "https://accounts.youtube.com";
 const ROTATE_REFERER: &str =
-    "https://accounts.google.com/RotateCookiesPage?origin=https%3A%2F%2Fmusic.youtube.com&yt_pid=1";
+    "https://accounts.youtube.com/RotateCookiesPage?origin=https://www.youtube.com&yt_pid=1";
 const ROTATE_BODY: &str = r#"[000,"-0000000000000000000"]"#;
 
 static SESSION_COOKIE_NAME: LazyLock<Regex> = LazyLock::new(|| {
@@ -28,7 +31,7 @@ pub async fn rotate_cookie(client: &reqwest::Client, rotate_url: &str, cookie: &
         .post(rotate_url)
         .header("Cookie", cookie)
         .header("Content-Type", "application/json")
-        .header("Origin", "https://accounts.google.com")
+        .header("Origin", ROTATE_ORIGIN)
         .header("Referer", ROTATE_REFERER)
         .body(ROTATE_BODY)
         .send()
