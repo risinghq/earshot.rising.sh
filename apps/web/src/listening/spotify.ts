@@ -16,10 +16,8 @@ const apiBase = "https://api.spotify.com";
 const scope = "user-read-recently-played";
 const stateSeconds = 600;
 
-// The endpoint holds only the last 50 plays, so a source never idles longer
-// than an hour; a pull that stored plays checks again sooner.
+// A pull that stored plays checks again sooner than the idle back-off.
 const playsFoundDelay = 20 * 60;
-const idleCap = 60 * 60;
 
 // Refresh a few minutes early so a token never expires mid-pull.
 const expiryMargin = 300;
@@ -343,10 +341,7 @@ export async function pullSpotify(
       ? source.cursor
       : Math.max(source.cursor ?? 0, ...plays.map((play) => play.at));
   const idlePulls = inserted > 0 ? 0 : source.idlePulls + 1;
-  const delay =
-    inserted > 0
-      ? playsFoundDelay
-      : Math.min(idleCap, idlePullDelay(idlePulls));
+  const delay = inserted > 0 ? playsFoundDelay : idlePullDelay(idlePulls);
   await db
     .update(t.sources)
     .set({
