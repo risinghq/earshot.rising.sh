@@ -7,12 +7,12 @@ import { getStats } from "../src/profile/stats";
 import { database, t } from "../src/platform/db";
 import { resolvePageTracks } from "../src/listening/matching";
 import { normalizeText } from "../src/listening/normalize";
+import { sealTokens } from "../src/listening/spotify";
 import {
   playInputs,
   pullSpotify,
   RecentlyPlayedSchema,
-  sealTokens,
-} from "../src/listening/spotify";
+} from "../src/listening/spotify-pull";
 import fixtureRaw from "./fixtures/spotify-recently-played.json?raw";
 
 const ResponseSchema = RecentlyPlayedSchema;

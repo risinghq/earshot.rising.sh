@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { eq, like } from "drizzle-orm";
-import { hasGithub, type SignedInUser } from "../account/auth";
+import { hasGithub } from "../account/auth";
 import { database, t } from "../platform/db";
+import type { SignedInUser } from "../platform/session";
 import { forgetBoardsOf } from "../play/game/results";
 import { PillButton } from "../ui/pill";
 import {

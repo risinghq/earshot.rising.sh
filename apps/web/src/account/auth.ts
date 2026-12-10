@@ -1,40 +1,19 @@
-import { and, eq, gt, isNull, lt, lte, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
+import { clearHostCookie, hostCookie } from "../platform/cookies";
 import { database, t, type Db } from "../platform/db";
 import { readJson } from "../platform/fetch-json";
+import {
+  sessionUser,
+  startSession,
+  type SignedInUser,
+} from "../platform/session";
+import { randomToken } from "../platform/tokens";
 import type { Context } from "hono";
 import type { Env } from "../env";
 
-const sessionSeconds = 30 * 86400;
 const stateSeconds = 600;
-
-const cookieBase = {
-  prefix: "host",
-  httpOnly: true,
-  secure: true,
-  sameSite: "Lax",
-  path: "/",
-} as const;
-
-export const cookieClear = {
-  prefix: "host",
-  secure: true,
-  path: "/",
-} as const;
-
-const signedInColumns = {
-  id: t.users.id,
-  githubId: t.users.githubId,
-  name: t.users.name,
-  isPublic: t.users.isPublic,
-  tier: t.users.tier,
-};
-
-export type SignedInUser = Pick<
-  typeof t.users.$inferSelect,
-  keyof typeof signedInColumns
->;
 
 export type Provider = "github" | "google";
 
@@ -62,60 +41,7 @@ export function hasGithub(user: { githubId: number }) {
   return user.githubId > 0;
 }
 
-export function base64url(bytes: Uint8Array) {
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-}
-
-export async function sha256Bytes(value: string) {
-  return new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
-  );
-}
-
 type AuthContext = Context<{ Bindings: Env }>;
-
-export async function sessionUser<E extends { Bindings: Env }>(
-  context: Context<E>,
-) {
-  const value = getCookie(context, "session", "host");
-  if (value === undefined) return null;
-  const env = context.env;
-  const now = Math.floor(Date.now() / 1000);
-  const hash = await sha256Bytes(value);
-  const user = await database(env.DB)
-    .select(signedInColumns)
-    .from(t.sessions)
-    .innerJoin(t.users, eq(t.users.id, t.sessions.userId))
-    .where(and(eq(t.sessions.hash, hash), gt(t.sessions.expiresAt, now)))
-    .get();
-  return user ?? null;
-}
-
-export async function newSession(db: Db, userId: number, now: number) {
-  const value = base64url(crypto.getRandomValues(new Uint8Array(32)));
-  const hash = await sha256Bytes(value);
-  await db.batch([
-    db.delete(t.sessions).where(lte(t.sessions.expiresAt, now)),
-    db
-      .insert(t.sessions)
-      .values({ hash, userId, expiresAt: now + sessionSeconds }),
-  ]);
-  return value;
-}
-
-export async function endSession<E extends { Bindings: Env }>(
-  context: Context<E>,
-) {
-  const value = getCookie(context, "session", "host");
-  if (value === undefined) return;
-  const hash = await sha256Bytes(value);
-  await database(context.env.DB)
-    .delete(t.sessions)
-    .where(eq(t.sessions.hash, hash));
-}
 
 function credentials(context: AuthContext, provider: Provider) {
   const id =
@@ -155,7 +81,7 @@ const callbackUrl = (context: AuthContext, provider: Provider) =>
 export function beginSignIn(context: AuthContext, provider: Provider) {
   const client = credentials(context, provider);
   if (client instanceof Response) return client;
-  const state = base64url(crypto.getRandomValues(new Uint8Array(16)));
+  const state = randomToken(16);
   const target =
     provider === "github"
       ? new URL("https://github.com/login/oauth/authorize")
@@ -169,13 +95,13 @@ export function beginSignIn(context: AuthContext, provider: Provider) {
     target.searchParams.set("prompt", "select_account");
   }
   setCookie(context, "oauth-state", state, {
-    ...cookieBase,
+    ...hostCookie,
     maxAge: stateSeconds,
   });
   const next = returnPath(context.req.query("next"));
   if (next !== null)
     setCookie(context, "oauth-next", next, {
-      ...cookieBase,
+      ...hostCookie,
       maxAge: stateSeconds,
     });
   return context.redirect(target.toString(), 302);
@@ -202,7 +128,7 @@ async function availableName(db: Db, seed: string) {
       .get();
     if (taken === undefined) return name;
   }
-  return `user-${base64url(crypto.getRandomValues(new Uint8Array(6)))
+  return `user-${randomToken(6)
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "0")}`;
 }
@@ -430,9 +356,9 @@ export async function signInCallback(
   const code = context.req.query("code");
   const state = context.req.query("state");
   const expected = getCookie(context, "oauth-state", "host");
-  deleteCookie(context, "oauth-state", cookieClear);
+  deleteCookie(context, "oauth-state", clearHostCookie);
   const next = returnPath(getCookie(context, "oauth-next", "host"));
-  deleteCookie(context, "oauth-next", cookieClear);
+  deleteCookie(context, "oauth-next", clearHostCookie);
   if (!code || !state || expected === undefined || state !== expected)
     return context.text("The sign-in state does not match. Start again.", 400);
 
@@ -462,10 +388,6 @@ export async function signInCallback(
     return context.redirect(next ?? "/settings#account", 303);
 
   await onSignIn(outcome.user.id);
-  const session = await newSession(db, outcome.user.id, now);
-  setCookie(context, "session", session, {
-    ...cookieBase,
-    maxAge: sessionSeconds,
-  });
+  await startSession(context, db, outcome.user.id, now);
   return context.redirect(next ?? "/settings", 303);
 }

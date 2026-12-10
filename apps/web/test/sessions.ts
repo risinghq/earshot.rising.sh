@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { sha256Bytes } from "../src/account/auth";
+import { sha256Bytes } from "../src/platform/tokens";
 
 const token = (userId: number) => `sess_${userId}_${"s".repeat(40)}`;
 

@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 import type { Env } from "../env";
 import { database } from "../platform/db";
+import { sessionUser } from "../platform/session";
 import { anonOf, mergeAnonOutcomes } from "../play/game/outcomes";
-import { beginSignIn, returnPath, sessionUser, signInCallback } from "./auth";
+import { beginSignIn, returnPath, signInCallback } from "./auth";
 import { signInPage } from "./sign-in";
 
 export const accountApp = new Hono<{ Bindings: Env }>();

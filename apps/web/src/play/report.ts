@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
-import { sessionUser } from "../account/auth";
+import { sessionUser } from "../platform/session";
 import type { Env } from "../env";
 import { database, t } from "../platform/db";
 import { anonOf, playerKeyOf } from "./game/outcomes";

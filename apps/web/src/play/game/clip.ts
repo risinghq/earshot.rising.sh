@@ -8,8 +8,8 @@ import {
   trackDownload,
   ackTrack,
 } from "../../fetch/antra";
-import { base64url } from "../../account/auth";
 import type { Env } from "../../env";
+import { base64url, randomToken } from "../../platform/tokens";
 import { candidatePreview } from "./quiz";
 import type { Candidate, Preview } from "../catalog/sources";
 
@@ -37,7 +37,7 @@ const isWarm = async (env: Env, deezerId: number) =>
 // stale claim cannot drop the claim another isolate has since taken.
 const claimWarm = async (env: Env, deezerId: number) => {
   const now = Math.floor(Date.now() / 1000);
-  const owner = base64url(crypto.getRandomValues(new Uint8Array(9)));
+  const owner = randomToken(9);
   const result = await env.DB.prepare(
     `INSERT INTO warm_claims (deezer_id, claimed_at, owner)
      VALUES (?1, ?2, ?3)

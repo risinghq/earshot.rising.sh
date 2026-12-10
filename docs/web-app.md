@@ -57,7 +57,7 @@ apps/web/
     app.tsx             mounts each feature's routes
     bindings.d.ts       the bindings and secrets the Worker reads
     env.ts              names them Env for imports
-    account/            sign-in, sessions, the sign-in page and settings
+    account/            sign-in, the sign-in page and cards, and settings
     listening/          sources and plays: upload, ListenBrainz API, Spotify,
                         YouTube Music, matching, duplicates and the pull cron
     profile/            the public profile page, its stats, card and images
@@ -69,11 +69,19 @@ apps/web/
       hub/ solo/ room/ match/ board/ artist/
                         one folder per screen or mode, with its routes and page
     admin/              the admin pages, one file per section
-    platform/           the database, secrets, JSON fetch and host redirect
+    platform/           the database, sessions, cookies, random tokens,
+                        secrets, JSON fetch and host redirect
     ui/                 the shared Hono JSX components
   test/                 vitest tests that run in workerd; client/ holds the
                         browser components' own tests
 ```
+
+The folders form layers. `platform/` and `ui/` import no feature folder, so any
+feature can use them. `listening/` imports nothing from `account/`, which builds
+on it: settings shows the sources and account deletion removes their plays. A
+feature that needs the signed-in user reads it from `platform/session.ts`.
+`.oxlintrc.json` enforces these rules, so `bun run lint` fails on an import that
+crosses a layer the wrong way.
 
 The Worker is TypeScript, for these reasons:
 
@@ -113,12 +121,14 @@ The pages are built from typed Hono JSX components in `src/ui/`: `Page` (the
 shell), `Section` (a card), `Stats`, `RankedList`, `PillLink` and `PillButton`,
 `Segmented`, `Notice`, `TokenDisplay`, `EmptyState` and `DayBars`. Each
 feature's pages compose them, such as `src/profile/page.tsx` and
-`src/account/settings.tsx`. `Page` renders the header and footer; each other
-component has one job and takes typed props. The game's pages sit in the folder
-of their mode: `hub/page`, `solo/page` with `solo/round-page` and
-`solo/final-page`, `artist/page`, `board/page`, `match/page`, `room/page` and
-`room/screen-page`. Parts that the round, final and room pages share are in
-`play/game/parts.tsx`.
+`src/account/settings-page.tsx`. A feature keeps its views apart from its
+routes: `settings-page`, `friends-page` and `groups-page` render, and
+`settings`, `friends` and `groups` read data and answer requests. `Page` renders
+the header and footer; each other component has one job and takes typed props.
+The game's pages sit in the folder of their mode: `hub/page`, `solo/page` with
+`solo/round-page` and `solo/final-page`, `artist/page`, `board/page`,
+`match/page`, `room/page` and `room/screen-page`. Parts that the round, final
+and room pages share are in `play/game/parts.tsx`.
 
 Every visual value lives in `client/styles/base.css` as custom properties on
 `:root`: the neutral and accent colours in OKLCH, the type scale, the spacing

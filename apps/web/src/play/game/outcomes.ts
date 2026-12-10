@@ -1,8 +1,9 @@
 import { getCookie, setCookie } from "hono/cookie";
 import type { Context } from "hono";
 import { eq } from "drizzle-orm";
-import { base64url } from "../../account/auth";
+import { hostCookie } from "../../platform/cookies";
 import { batchWrites, database, t, type Db } from "../../platform/db";
+import { randomToken } from "../../platform/tokens";
 import { updateRatings } from "./rating";
 import { normalizeText } from "../../listening/normalize";
 import type { Env } from "../../env";
@@ -13,14 +14,6 @@ import type { Candidate } from "../catalog/sources";
 
 const anonSeconds = 365 * 86400;
 const anonCookie = "play-id";
-
-const anonBase = {
-  prefix: "host",
-  httpOnly: true,
-  secure: true,
-  sameSite: "Lax",
-  path: "/",
-} as const;
 
 // The player key is the user id while signed in and a browser cookie
 // otherwise, so one person's answers stay together across both states.
@@ -40,9 +33,9 @@ export function anonKey(
 ): string | null {
   const existing = anonOf(context);
   if (existing !== null || !mint) return existing;
-  const value = base64url(crypto.getRandomValues(new Uint8Array(16)));
+  const value = randomToken(16);
   setCookie(context, anonCookie, value, {
-    ...anonBase,
+    ...hostCookie,
     maxAge: anonSeconds,
   });
   return value;

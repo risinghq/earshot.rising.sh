@@ -6,7 +6,7 @@ import { cookieFrom } from "./cookies";
 import { readPage } from "./html";
 import { network } from "./network";
 import { seedCatalog } from "./seed-catalog";
-import { sha256Bytes } from "../src/account/auth";
+import { sha256Bytes } from "../src/platform/tokens";
 import { database } from "../src/platform/db";
 import {
   catalogPool,

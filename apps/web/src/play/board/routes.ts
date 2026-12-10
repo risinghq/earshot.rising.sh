@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { sessionUser } from "../../account/auth";
+import { sessionUser } from "../../platform/session";
 import type { Env } from "../../env";
 import { database } from "../../platform/db";
 import { getCategory, listCategories } from "../catalog/catalog";

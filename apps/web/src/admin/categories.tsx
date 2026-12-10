@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { countDistinct, eq, sql } from "drizzle-orm";
-import type { SignedInUser } from "../account/auth";
+import type { SignedInUser } from "../platform/session";
 import { database, t } from "../platform/db";
 import type { Env } from "../env";
 import { eraLabel, generations } from "../play/catalog/eras";

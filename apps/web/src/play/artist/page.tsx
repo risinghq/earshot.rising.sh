@@ -5,7 +5,7 @@ import { type CategoryBoardEntry, categoryBoardDays } from "../game/results";
 import { roundSeconds, roundsPerGame } from "../game/game";
 import { matchWaitMs } from "../room/game";
 import { defaultMode, modeNames, modes, type Mode } from "../game/rules";
-import { type SignedInUser } from "../../account/auth";
+import { type SignedInUser } from "../../platform/session";
 import { type ArtistHit, type Candidate } from "../catalog/sources";
 import { number } from "../../ui/format";
 import { CategoryBoard } from "../board/page";

@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import type { Child } from "hono/jsx";
 import { isNull } from "drizzle-orm";
-import type { SignedInUser } from "../account/auth";
+import type { SignedInUser } from "../platform/session";
 import { database, t } from "../platform/db";
 import type { Env } from "../env";
 import { Page } from "../ui/shell";

@@ -1,5 +1,5 @@
-import { eq, lte, sql } from "drizzle-orm";
-import { database, t, type SourceRow } from "../platform/db";
+import { eq, inArray, lte, sql } from "drizzle-orm";
+import { database, t, type Db, type SourceRow } from "../platform/db";
 import {
   failureMessage,
   idlePullDelay,
@@ -7,7 +7,7 @@ import {
   maxSourcesPerPull,
   nextUtcMidnight,
 } from "./pull";
-import { pullSpotify } from "./spotify";
+import { pullSpotify } from "./spotify-pull";
 import { pullYouTube } from "./ytmusic";
 import type { Env } from "../env";
 
@@ -21,6 +21,26 @@ const pulls: Record<
   ytmusic: (env, source, now) => pullYouTube(env, source, undefined, now),
 };
 
+// Cron ticks run every minute and a pull can outlast one, so a tick claims
+// its sources by moving them out of the due window in the same statement that
+// picks them. Each pull sets the real next time when it ends; a source whose
+// worker died comes due again when the claim lapses.
+const claimSeconds = 15 * 60;
+
+function claimDueSources(db: Db, now: number) {
+  const due = db
+    .select({ id: t.sources.id })
+    .from(t.sources)
+    .where(lte(t.sources.nextPullAt, now))
+    .orderBy(t.sources.nextPullAt, t.sources.id)
+    .limit(maxSourcesPerPull);
+  return db
+    .update(t.sources)
+    .set({ nextPullAt: now + claimSeconds })
+    .where(inArray(t.sources.id, due))
+    .returning();
+}
+
 export async function pullDueSources(
   env: Env,
   now = Math.floor(Date.now() / 1000),
@@ -29,12 +49,7 @@ export async function pullDueSources(
   const db = database(env.DB);
   let due: SourceRow[];
   try {
-    due = await db
-      .select()
-      .from(t.sources)
-      .where(lte(t.sources.nextPullAt, now))
-      .orderBy(t.sources.nextPullAt, t.sources.id)
-      .limit(maxSourcesPerPull);
+    due = await claimDueSources(db, now);
   } catch (error) {
     if (isDailyLimit(error)) {
       await env.CACHE.put(d1CapKey, "1", {

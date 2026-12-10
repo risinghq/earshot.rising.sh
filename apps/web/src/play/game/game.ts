@@ -1,5 +1,5 @@
-import { base64url } from "../../account/auth";
 import type { Env } from "../../env";
+import { randomToken } from "../../platform/tokens";
 import type { Category } from "../catalog/catalog";
 import {
   playerKeyOf,
@@ -127,7 +127,7 @@ export async function buildGame(
   clip: ClipKind = "preview",
 ): Promise<Game> {
   const game: Game = {
-    id: base64url(crypto.getRandomValues(new Uint8Array(16))),
+    id: randomToken(16),
     userId,
     playerKey,
     mode,

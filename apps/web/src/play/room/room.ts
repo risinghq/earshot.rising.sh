@@ -1,8 +1,8 @@
 // The Durable Object that hosts a room. It supplies the real clock, sockets,
 // storage, alarm, Deezer and D1 to RoomHost, which runs the room.
 import { DurableObject } from "cloudflare:workers";
-import { base64url } from "../../account/auth";
 import type { Env } from "../../env";
+import { randomToken } from "../../platform/tokens";
 import { roundClip } from "../game/clip";
 import { readCategoryBoard, recordResults } from "../game/results";
 import {
@@ -37,10 +37,10 @@ export function isRoomCode(value: string) {
 }
 
 export function newRoomSecret() {
-  return base64url(crypto.getRandomValues(new Uint8Array(16)));
+  return randomToken(16);
 }
 
-const newId = () => base64url(crypto.getRandomValues(new Uint8Array(8)));
+const newId = () => randomToken(8);
 
 const storageKey = "room";
 

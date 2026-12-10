@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { sha256Bytes as sha256 } from "../src/account/auth";
+import { sha256Bytes as sha256 } from "../src/platform/tokens";
 import { database } from "../src/platform/db";
 import { sourceRemovalStatements } from "../src/listening/totals";
 import { cookieValue, setCookies } from "./cookies";

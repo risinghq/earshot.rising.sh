@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import * as v from "valibot";
-import { sessionUser, type SignedInUser } from "../account/auth";
+import { sessionUser, type SignedInUser } from "../platform/session";
 import type { Env } from "../env";
 import * as antra from "./antra";
 

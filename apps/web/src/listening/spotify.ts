@@ -1,53 +1,22 @@
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { Context } from "hono";
 import * as v from "valibot";
-import { eq, sql } from "drizzle-orm";
-import { base64url, cookieClear, sessionUser } from "../account/auth";
+import { eq } from "drizzle-orm";
+import { clearHostCookie, hostCookie } from "../platform/cookies";
 import { database, t, type Db, type SourceRow } from "../platform/db";
-import { markDuplicates } from "./duplicates";
-import { storeListens } from "./matching";
 import { readJson } from "../platform/fetch-json";
 import { openSecret, sealSecret } from "../platform/secret";
-import { idlePullDelay } from "./pull";
+import { sessionUser } from "../platform/session";
+import { randomToken } from "../platform/tokens";
 import type { Env } from "../env";
 
 const accountsBase = "https://accounts.spotify.com";
-const apiBase = "https://api.spotify.com";
+export const apiBase = "https://api.spotify.com";
 const scope = "user-read-recently-played";
 const stateSeconds = 600;
 
-// A pull that stored plays checks again sooner than the idle back-off.
-const playsFoundDelay = 20 * 60;
-
 // Refresh a few minutes early so a token never expires mid-pull.
 const expiryMargin = 300;
-
-const cookieBase = {
-  prefix: "host",
-  httpOnly: true,
-  secure: true,
-  sameSite: "Lax",
-  path: "/",
-} as const;
-
-const TrackSchema = v.object({
-  id: v.string(),
-  name: v.string(),
-  type: v.optional(v.string()),
-  artists: v.array(v.object({ name: v.string() })),
-  external_ids: v.optional(v.object({ isrc: v.optional(v.string()) })),
-});
-
-const PlaySchema = v.object({
-  played_at: v.string(),
-  track: TrackSchema,
-});
-
-export const RecentlyPlayedSchema = v.object({
-  items: v.array(PlaySchema),
-});
-
-export type RecentlyPlayed = v.InferOutput<typeof PlaySchema>;
 
 export type SpotifyFetcher = typeof fetch;
 
@@ -77,7 +46,7 @@ export async function beginSpotify(context: Context<{ Bindings: Env }>) {
   if ((await sessionUser(context)) === null) return context.redirect("/", 303);
   const keys = credentials(context);
   if (keys instanceof Response) return keys;
-  const state = base64url(crypto.getRandomValues(new Uint8Array(16)));
+  const state = randomToken(16);
   const target = new URL(`${accountsBase}/authorize`);
   target.searchParams.set("response_type", "code");
   target.searchParams.set("client_id", keys.id);
@@ -88,7 +57,7 @@ export async function beginSpotify(context: Context<{ Bindings: Env }>) {
   target.searchParams.set("scope", scope);
   target.searchParams.set("state", state);
   setCookie(context, "spotify-state", state, {
-    ...cookieBase,
+    ...hostCookie,
     maxAge: stateSeconds,
   });
   return context.redirect(target.toString(), 302);
@@ -136,7 +105,7 @@ export async function spotifyCallback(
   const code = context.req.query("code");
   const state = context.req.query("state");
   const expected = getCookie(context, "spotify-state", "host");
-  deleteCookie(context, "spotify-state", cookieClear);
+  deleteCookie(context, "spotify-state", clearHostCookie);
   if (!code || !state || expected === undefined || state !== expected)
     return context.text("The sign-in state does not match. Start again.", 400);
 
@@ -211,18 +180,7 @@ export async function spotifyCallback(
   return context.redirect("/settings", 303);
 }
 
-interface SpotifyPlay {
-  at: number;
-  track: RecentlyPlayed["track"];
-}
-
-function retryAfterSeconds(response: Response) {
-  const raw = response.headers.get("retry-after");
-  const value = raw === null ? NaN : Number(raw);
-  return Number.isFinite(value) && value > 0 ? Math.ceil(value) : 60;
-}
-
-async function refreshedTokens(
+export async function refreshedTokens(
   env: Env,
   db: Db,
   source: SourceRow,
@@ -265,94 +223,4 @@ async function refreshedTokens(
       .where(eq(t.sources.id, source.id));
   }
   return next;
-}
-
-export function playInputs(
-  plays: SpotifyPlay[],
-  userId: number,
-  sourceId: number,
-) {
-  return plays.map((play) => ({
-    kind: "spotify",
-    sourceKey: play.track.id,
-    artist: play.track.artists[0]?.name ?? "",
-    title: play.track.name,
-    isrc: play.track.external_ids?.isrc,
-    listenedAt: play.at,
-    userId,
-    sourceId,
-  }));
-}
-
-export async function pullSpotify(
-  env: Env,
-  source: SourceRow,
-  fetcher: SpotifyFetcher = fetch,
-  now = Math.floor(Date.now() / 1000),
-) {
-  if (!source.secret)
-    throw new Error("Spotify source has no token; reconnect it in settings");
-  const db = database(env.DB);
-  const stored = await openTokens(env, source.secret);
-  const tokens = await refreshedTokens(env, db, source, stored, now, fetcher);
-  if (tokens === null) return { inserted: 0, cursor: source.cursor };
-
-  const url = new URL(`${apiBase}/v1/me/player/recently-played`);
-  url.searchParams.set("limit", "50");
-  if (source.cursor !== null)
-    url.searchParams.set("after", String(source.cursor * 1000));
-  const response = await fetcher(url.toString(), {
-    headers: { authorization: `Bearer ${tokens.a}` },
-  });
-  if (response.status === 429) {
-    await db
-      .update(t.sources)
-      .set({ nextPullAt: now + retryAfterSeconds(response) })
-      .where(eq(t.sources.id, source.id));
-    return { inserted: 0, cursor: source.cursor };
-  }
-  if (!response.ok) throw new Error(`Spotify returned ${response.status}`);
-  const recent = await readJson(response, RecentlyPlayedSchema);
-  if (recent === null) throw new Error("Spotify returned an invalid response");
-
-  const plays: SpotifyPlay[] = [];
-  for (const item of recent.items) {
-    if (item.track.type === "episode") continue;
-    const at = Date.parse(item.played_at);
-    if (Number.isNaN(at)) continue;
-    plays.push({ at: Math.floor(at / 1000), track: item.track });
-  }
-
-  const inserted = await storeListens(
-    db,
-    playInputs(plays, source.userId, source.id),
-    "spotify",
-  );
-  if (plays.length > 0)
-    await markDuplicates(
-      db,
-      source.userId,
-      Math.min(...plays.map((play) => play.at)),
-      Math.max(...plays.map((play) => play.at)),
-    );
-
-  const cursor =
-    plays.length === 0
-      ? source.cursor
-      : Math.max(source.cursor ?? 0, ...plays.map((play) => play.at));
-  const idlePulls = inserted > 0 ? 0 : source.idlePulls + 1;
-  const delay = inserted > 0 ? playsFoundDelay : idlePullDelay(idlePulls);
-  await db
-    .update(t.sources)
-    .set({
-      cursor,
-      idlePulls,
-      nextPullAt: now + delay,
-      status: "active",
-      error: null,
-      lastOkAt: now,
-      playCount: sql`${t.sources.playCount} + ${inserted}`,
-    })
-    .where(eq(t.sources.id, source.id));
-  return { inserted, cursor };
 }

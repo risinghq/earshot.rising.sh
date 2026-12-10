@@ -1,4 +1,4 @@
-import type { SignedInUser } from "../account/auth";
+import type { SignedInUser } from "../platform/session";
 import { EmptyState } from "./empty";
 import { Page } from "./shell";
 
