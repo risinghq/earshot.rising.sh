@@ -12,6 +12,7 @@ import {
   todayIn,
   type YouTubeFetcher,
 } from "./youtube";
+import { rotateCookie } from "./google-cookie";
 
 // The page holds about 200 plays, roughly ten hours of continuous listening,
 // so an hourly pull keeps a tenfold margin for 24 fetches a day.
@@ -43,6 +44,26 @@ async function stopPulls(db: Db, sourceId: number, error: string) {
     .where(eq(t.sources.id, sourceId));
 }
 
+// Stores the rotated cookie before the history fetch, so a session Google
+// renewed survives a pull that fails afterwards. The write matches the secret
+// this pull read: a cookie the user pasted meanwhile wins over the rotation.
+async function rotateStoredCookie(
+  env: Env,
+  db: Db,
+  sourceId: number,
+  secret: Uint8Array,
+  fetcher: YouTubeFetcher,
+) {
+  const stored = await openSecret(env, secret);
+  const rotated = await rotateCookie(stored, fetcher);
+  if (rotated !== stored)
+    await db
+      .update(t.sources)
+      .set({ secret: await sealSecret(env, rotated) })
+      .where(and(eq(t.sources.id, sourceId), eq(t.sources.secret, secret)));
+  return rotated;
+}
+
 export async function pullYouTube(
   env: Env,
   source: SourceRow,
@@ -54,7 +75,13 @@ export async function pullYouTube(
     await stopPulls(db, source.id, signedOutMessage);
     return { inserted: 0 };
   }
-  const cookie = await openSecret(env, source.secret);
+  const cookie = await rotateStoredCookie(
+    env,
+    db,
+    source.id,
+    source.secret,
+    fetcher,
+  );
   const html = await fetchHistoryPage(cookie, fetcher, now);
 
   const today = todayIn(now, source.tz ?? "UTC");

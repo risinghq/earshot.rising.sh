@@ -11,7 +11,9 @@ machine of your own. The Gist stays the option that needs no account anywhere.
 - A public Gist created at <https://gist.github.com>. Copy its ID from the URL.
 - A
   [personal access token](https://github.com/settings/personal-access-tokens/new)
-  with the Gists permission.
+  with the Gists permission. With `YOUTUBE_COOKIE`, give it the Secrets read and
+  write permission on the repository too, so the workflow can store the cookie
+  Google renews. See [Renewed cookie](#renewed-cookie).
 - Credentials for at least one provider. See [Providers](providers.md).
 
 ## Set up the Gist
@@ -74,6 +76,20 @@ days. Both workflows carry a `keepalive` job that runs on each scheduled run and
 enables the workflow again through the API, which resets that count. It needs no
 secret and makes no commit.
 
+## Renewed cookie
+
+Each Gist run asks Google to renew the YouTube session before it reads the
+history, as a browser does. When Google sends new session cookies, the program
+writes the renewed cookie to the file `YOUTUBE_COOKIE_OUT` names, and the
+**Store the renewed YouTube cookie** step saves it as the `YOUTUBE_COOKIE`
+secret with `gh secret set`. The step runs even when the program fails, because
+the file is written before the history fetch. A `GH_TOKEN` without the Secrets
+permission fails the step, and the cookie falls behind the session until it
+stops working.
+
+The upload workflow does not renew the cookie. Use a separate session for it, as
+[Providers](providers.md#keep-the-cookie-working) describes.
+
 ## Failed runs
 
 A run fails when a provider fails, even if the other provider updated the Gist.
@@ -90,6 +106,6 @@ unset or blank variable means the default. See [Configuration](configuration.md)
 for their values.
 
 The Gist workflow passes `GIST_ID`, `GH_TOKEN`, `LASTFM_API_KEY`,
-`LASTFM_USERNAME`, `YOUTUBE_COOKIE`, `DAYS` and `TOP_N` to the program, and
-nothing else. The upload workflow passes `YOUTUBE_COOKIE`, `UPLOAD_TOKEN`,
-`UPLOAD_URL` and `MUSIC_STATS_TZ`, and nothing else.
+`LASTFM_USERNAME`, `YOUTUBE_COOKIE`, `YOUTUBE_COOKIE_OUT`, `DAYS` and `TOP_N` to
+the program, and nothing else. The upload workflow passes `YOUTUBE_COOKIE`,
+`UPLOAD_TOKEN`, `UPLOAD_URL` and `MUSIC_STATS_TZ`, and nothing else.

@@ -22,7 +22,7 @@ async fn run() -> Result<(), errors::Error> {
     let config = config::load()?;
     let client = build_http_client();
 
-    app::run(&client, &config).await
+    app::run(&client, config).await
 }
 
 fn build_http_client() -> reqwest::Client {

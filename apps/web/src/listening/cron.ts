@@ -2,9 +2,9 @@ import { eq, lte, sql } from "drizzle-orm";
 import { database, t, type SourceRow } from "../platform/db";
 import {
   failureMessage,
+  idlePullDelay,
   isDailyLimit,
   maxSourcesPerPull,
-  nextPullDelay,
   nextUtcMidnight,
 } from "./pull";
 import { pullSpotify } from "./spotify";
@@ -62,7 +62,7 @@ export async function pullDueSources(
           status: "error",
           error: failureMessage(error).slice(0, 200),
           idlePulls: sql`${t.sources.idlePulls} + 1`,
-          nextPullAt: now + nextPullDelay(0, source.idlePulls + 1),
+          nextPullAt: now + idlePullDelay(source.idlePulls + 1),
         })
         .where(eq(t.sources.id, source.id));
     }

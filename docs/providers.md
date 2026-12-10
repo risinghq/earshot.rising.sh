@@ -51,6 +51,16 @@ A page with no `LOGGED_IN` flag at all fails the same way, because YouTube Music
 may have changed its page. A signed-in page with an empty history, or with only
 plays older than `DAYS` days, is not an error.
 
+Before the history request,
+[`src/providers/google_cookie.rs`](../crates/music-stats/src/providers/google_cookie.rs)
+posts to `https://accounts.google.com/RotateCookies`, the request a browser
+sends every few minutes to keep its session alive. It keeps the session cookies
+Google sends back (`SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `SIDCC`,
+`LOGIN_INFO` and their `__Secure-` forms) and ignores deletions and other
+cookies. A reply with no new cookies, or a failed request, leaves the cookie as
+it was. When the cookie changed and `YOUTUBE_COOKIE_OUT` is set, the program
+writes the renewed cookie to that file, so the next run can start from it.
+
 ### Keep the cookie working
 
 Google ends a session when the browser that owns it keeps using it, because the
@@ -64,9 +74,13 @@ Export the cookie from a session that no browser uses afterwards:
 4. Close the private window without signing out. Signing out ends the session.
 
 A cookie exported this way keeps working for months, until Google ends the
-session. Google can also tie the session to the network it was created on, so a
-cookie may stop working sooner when it is used from somewhere else, such as a
-GitHub Actions runner.
+session. Store the renewed cookie each run writes, as the
+[Gist workflow](github-actions.md#renewed-cookie) does, so the copy never falls
+behind. Give each place that runs the program its own session: two copies of one
+session renew it in turn, and each renewal leaves the other copy behind. Google
+can also tie the session to the network it was created on, so a cookie may stop
+working sooner when it is used from somewhere else, such as a GitHub Actions
+runner.
 
 YouTube Music has no other way in for a program like this. Google's OAuth device
 flow for YouTube Music has refused new tokens since August 2025.

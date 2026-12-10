@@ -25,8 +25,21 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_USERNAME: ${{ secrets.LASTFM_USERNAME }}
           YOUTUBE_COOKIE: ${{ secrets.YOUTUBE_COOKIE }}
+          YOUTUBE_COOKIE_OUT: ${{ runner.temp }}/youtube-cookie
           DAYS: ${{ vars.DAYS }}
           TOP_N: ${{ vars.TOP_N }}
+
+      # The run writes the file only when Google renewed the session, and before
+      # it fetches the history, so a run that fails later still stores it.
+      - name: Store the renewed YouTube cookie
+        if: always()
+        run: |
+          cookie="$RUNNER_TEMP/youtube-cookie"
+          if [ -s "$cookie" ]; then
+            gh secret set YOUTUBE_COOKIE --repo "$GITHUB_REPOSITORY" < "$cookie"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
 
   # GitHub disables a schedule after 60 days without repository activity;
   # enabling the workflow again resets that clock without a commit.

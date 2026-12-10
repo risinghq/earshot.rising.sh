@@ -10,7 +10,14 @@ pub struct Fetched {
     pub failed: Vec<&'static str>,
 }
 
-pub async fn run(client: &reqwest::Client, config: &Config) -> Result<(), Error> {
+pub async fn run(client: &reqwest::Client, mut config: Config) -> Result<(), Error> {
+    renew_youtube_cookie(
+        client,
+        &mut config,
+        providers::google_cookie::DEFAULT_ROTATE_URL,
+    )
+    .await?;
+    let config = &config;
     let fetched = fetch_plays(
         client,
         config,
@@ -50,6 +57,33 @@ pub async fn run(client: &reqwest::Client, config: &Config) -> Result<(), Error>
             providers: fetched.failed,
         })
     }
+}
+
+// Writes a renewed cookie out before the history fetch, so a session Google
+// renewed survives a run that fails afterwards. An unchanged cookie writes no
+// file, and the workflow then has nothing to store.
+pub async fn renew_youtube_cookie(
+    client: &reqwest::Client,
+    config: &mut Config,
+    rotate_url: &str,
+) -> Result<(), Error> {
+    let Some(cookie) = config.provider.youtube_cookie() else {
+        return Ok(());
+    };
+    let rotated = providers::google_cookie::rotate_cookie(client, rotate_url, cookie).await;
+    if rotated == cookie {
+        tracing::info!("Google kept the YouTube cookie as it was");
+        return Ok(());
+    }
+    tracing::info!("Google renewed the YouTube cookie");
+    if let Some(path) = &config.youtube_cookie_out {
+        std::fs::write(path, &rotated).map_err(|source| Error::CookieOut {
+            path: path.display().to_string(),
+            source,
+        })?;
+    }
+    config.provider.set_youtube_cookie(rotated);
+    Ok(())
 }
 
 async fn update_gist(

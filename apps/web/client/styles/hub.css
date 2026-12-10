@@ -197,25 +197,18 @@ fieldset legend,
 }
 .genre-chips {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 0 12px 3px 0;
-  scrollbar-width: none;
-}
-.genre-chips::-webkit-scrollbar {
-  display: none;
 }
 .genre-chips .chip {
   padding: 0 11px;
 }
-/* Generation labels ("2nd gen") are too wide to scroll in a row, so the six
-   chips sit in a three-column grid. */
+/* Generation labels ("2nd gen") vary in width, so the six chips sit in equal
+   columns, as many as the card fits. */
 .genre-chips[data-kind="gen"] {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  overflow: visible;
-  padding-right: 0;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
 }
 .genre-chips[data-kind="gen"] .chip {
   justify-content: center;
@@ -241,6 +234,7 @@ fieldset legend,
   border-radius: 20px;
   display: grid;
   gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
   padding: 16px;
 }
 .way h3 {
@@ -338,7 +332,7 @@ fieldset legend,
   .hub-lists {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hub-section,
   .genres,
@@ -394,8 +388,6 @@ fieldset legend,
     display: none;
   }
   .genre-chips {
-    flex-wrap: wrap;
-    overflow: visible;
     padding: 0 0 3px;
   }
   .genre-chips .chip {
@@ -422,28 +414,14 @@ fieldset legend,
     padding: 32px 0 48px;
   }
 }
+/* A third column only from 1100px: below that a card leaves about 100px
+   beside its 120px art, too narrow for a title or the generation chips. */
+@media (min-width: 1100px) {
+  .hub-lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 
-/* Genre chips: a colour mosaic and the name. The rail lists every genre. */
-.genre-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-@media (max-width: 899px) {
-  .rail.is-scroll .genre-chips {
-    flex-wrap: nowrap;
-    margin: 0 calc(-1 * var(--space-5));
-    overflow-x: auto;
-    padding: 0 var(--space-5) 6px;
-    scrollbar-width: none;
-  }
-}
-@media (min-width: 900px) {
-  .rail:not(.is-scroll) .genre-chips {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-}
 .for-you-note {
   align-items: center;
   background: var(--accent-tint);

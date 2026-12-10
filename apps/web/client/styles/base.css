@@ -362,15 +362,18 @@ img {
   max-width: 100%;
 }
 
+/* --gutter is public: a scroll row inside the page bleeds to the screen edge
+   with a negative margin of exactly this width. */
 .wrap {
+  --gutter: var(--space-4);
   margin: 0 auto;
   max-width: var(--page-width);
-  padding: 0 var(--space-4);
+  padding: 0 var(--gutter);
 }
 
 @media (min-width: 640px) {
   .wrap {
-    padding: 0 var(--space-8);
+    --gutter: var(--space-8);
   }
 }
 

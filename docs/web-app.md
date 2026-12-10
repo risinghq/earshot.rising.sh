@@ -156,7 +156,7 @@ pages while the header and the tab bar stay put, except under
 ### Browser assets
 
 `vite build` turns `client/` into `dist/`, and wrangler runs it before `dev` and
-`deploy`; `npm test` and `npm run typecheck` run it first too. Vite minifies
+`deploy`; `bun run test` and `bun run typecheck` run it first too. Vite minifies
 every file and names it by its content hash under `/assets/`, so
 `public/_headers` marks that path `immutable` for a year: a returning visitor
 fetches a file again only after it changed. The Worker reads the hashed names
@@ -192,7 +192,7 @@ sides. The solo page (`client/solo.ts`), the matchmaker (`client/match.ts`) and
 page that already works, and Solid's runtime would add 16 kB gzipped to each
 without drawing anything. `client/tsconfig.json` typechecks the browser code
 with Solid's JSX, `test/tsconfig.json` adds the test runtime's and Vite's types
-to the Worker's, and `npm run typecheck` runs all three projects. Markup only
+to the Worker's, and `bun run typecheck` runs all three projects. Markup only
 the server can build, such as the sign-in links, comes in a `<template>` the
 components copy from. The components' tests run in happy-dom, a second vitest
 project beside the workerd one.
@@ -208,11 +208,11 @@ TypeScript and snake_case in SQL. `src/platform/db/index.ts` holds one query
 builder per D1 binding and `batchWrites`, which runs a list of writes in
 batches.
 
-`npm run db:generate` diffs the schema against the last migration's snapshot and
+`bun run db:generate` diffs the schema against the last migration's snapshot and
 writes `migrations/<timestamp>_<name>/migration.sql`. CI runs
-`npm run db:check`, which fails when the schema has a change no migration holds.
+`bun run db:check`, which fails when the schema has a change no migration holds.
 Drizzle does not model triggers: a trigger goes in an empty migration from
-`npx drizzle-kit generate --custom --name <name>`. Migrations 0001 to 0022 are
+`bunx drizzle-kit generate --custom --name <name>`. Migrations 0001 to 0022 are
 flat files from before Drizzle, and production recorded them by those names. The
 `20261124141330_baseline` folder runs nothing; its snapshot is the schema they
 built. `migrations_pattern` in `wrangler.jsonc` applies both shapes in order.
@@ -858,18 +858,22 @@ Workers Paid
   and a half hours, and the back-off never exceeds 1 hour.
 - **YouTube Music.** `GET https://music.youtube.com/history` with the stored
   cookie and a `SAPISIDHASH` authorization header, exactly as the crate's Action
-  does. A pull comes due every hour on a fixed interval: the page holds about
-  200 plays, roughly ten hours of continuous listening, so an hour leaves a
-  tenfold margin and costs 24 fetches a day. The Worker's TypeScript parser
-  reads the page the same way the crate does, resolving "Today" and "Yesterday"
-  in the source's `tz`, and drops every play that has no day. The page then
-  takes the same alignment, storage, gap and duplicate path as an upload, so a
-  pull and an upload to the same source never store a play twice. A pull that
-  finds the cookie signed out, or a page that no longer parses, sets
-  `status = 'error'` with a plain message such as "YouTube signed you out. Paste
-  a new cookie." and clears `next_pull_at`, so pulls stop until the user saves a
-  new cookie. A network failure or a non-200 answer is transient and retries
-  with the usual back-off.
+  does. Before the fetch the pull posts the cookie to Google's `RotateCookies`
+  endpoint, as an open browser tab does every few minutes, and stores the
+  renewed session cookies it gets back. A pasted cookie that is never rotated is
+  signed out within days. The write only replaces the secret the pull read, so a
+  cookie the user pastes meanwhile is kept. A pull comes due every hour on a
+  fixed interval: the page holds about 200 plays, roughly ten hours of
+  continuous listening, so an hour leaves a tenfold margin and costs 24 fetches
+  a day. The Worker's TypeScript parser reads the page the same way the crate
+  does, resolving "Today" and "Yesterday" in the source's `tz`, and drops every
+  play that has no day. The page then takes the same alignment, storage, gap and
+  duplicate path as an upload, so a pull and an upload to the same source never
+  store a play twice. A pull that finds the cookie signed out, or a page that no
+  longer parses, sets `status = 'error'` with a plain message such as "YouTube
+  signed you out. Paste a new cookie." and clears `next_pull_at`, so pulls stop
+  until the user saves a new cookie. A network failure or a non-200 answer is
+  transient and retries with the usual back-off.
 - **Back-off.** A pull that finds plays sets `idle_pulls` to 0 and comes due
   again in 20 minutes. An empty pull adds 1 to `idle_pulls` and sets the delay
   to `15 minutes × 2^idle_pulls`, capped at 60 minutes so the 50-play window is
@@ -1597,7 +1601,7 @@ a fork on a free account meets it: a request over a Free daily limit fails until
 limits. The local figures come from `apps/web/test/bench.test.ts`, which runs a
 recorded 150-play Spotify recently-played page
 (`apps/web/test/fixtures/spotify-recently-played.json`) through the pull in the
-Vitest workerd pool; `PULL_BENCH=1 npx vitest run bench` runs it, and the
+Vitest workerd pool; `PULL_BENCH=1 bunx vitest run bench` runs it, and the
 default suite skips it. The deployed figures are `wrangler tail` output from
 milestone 1 and from the `apps/web/bench/` worker, which splits a pull into one
 route per stage.

@@ -96,7 +96,7 @@ describe("pull scheduling", () => {
     expect(fetcher).toHaveBeenCalledTimes(maxSourcesPerPull);
   });
 
-  it("persists exponential backoff after failed pulls", async () => {
+  it("backs off failed pulls exponentially up to an hour", async () => {
     await seedUser();
     vi.spyOn(globalThis, "fetch").mockRejectedValue(
       new Error("Spotify unavailable"),
@@ -110,7 +110,7 @@ describe("pull scheduling", () => {
       gaps.push((source.nextPullAt ?? 0) - pullAt);
       pullAt = source.nextPullAt ?? pullAt;
     }
-    expect(gaps).toEqual([30 * 60, 60 * 60, 2 * 60 * 60]);
+    expect(gaps).toEqual([30 * 60, 60 * 60, 60 * 60]);
   });
 
   it("records the D1 daily cap in KV and skips every later query until midnight", async () => {

@@ -1,6 +1,6 @@
 // The browser assets Vite built into dist/ (vite.config.ts). File names carry
 // a content hash, so pages read them from the build manifest; the manifest
-// exists once `vite build` has run, which the npm scripts do first.
+// exists once `vite build` has run, which the package scripts do first.
 import manifest from "../../dist/.vite/manifest.json";
 
 type Chunk = { file: string; imports?: string[] };
