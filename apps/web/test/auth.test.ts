@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
+import { cookieValue, setCookies } from "./cookies";
 import { readPage } from "./html";
 import { network } from "./network";
 
@@ -16,12 +17,6 @@ const testEnv = () => ({
   GOOGLE_CLIENT_ID: "google-client-id",
   GOOGLE_CLIENT_SECRET: "google-client-secret",
 });
-
-function cookieValue(response: Response, name: string) {
-  const header = response.headers.get("set-cookie") ?? "";
-  const match = new RegExp(`${name}=([^;]*)`).exec(header);
-  return match?.[1];
-}
 
 // GitHub answers the code exchange and the user lookup; `asked` lists the
 // URLs the Worker requested.
@@ -114,10 +109,11 @@ describe("/auth/github", () => {
     );
     expect(target.searchParams.get("state")).toHaveLength(22);
     expect(target.searchParams.has("scope")).toBe(false);
-    expect(response.headers.get("set-cookie")).toContain("__Host-oauth-state=");
-    expect(response.headers.get("set-cookie")).toContain("HttpOnly");
-    expect(response.headers.get("set-cookie")).toContain("Secure");
-    expect(response.headers.get("set-cookie")).toContain("SameSite=Lax");
+    const state = setCookies(response).get("__Host-oauth-state");
+    expect(state?.value).toBe(target.searchParams.get("state"));
+    expect(state?.attributes.get("httponly")).toBe("");
+    expect(state?.attributes.get("secure")).toBe("");
+    expect(state?.attributes.get("samesite")).toBe("Lax");
   });
 
   it("answers 503 when the client id and secret are missing", async () => {
@@ -159,8 +155,9 @@ describe("/auth/github/callback", () => {
       "https://api.github.com/user",
     ]);
     expect(session).toBeTruthy();
-    expect(response.headers.get("set-cookie")).toContain("__Host-session=");
-    expect(response.headers.get("set-cookie")).toContain("SameSite=Lax");
+    expect(
+      setCookies(response).get("__Host-session")?.attributes.get("samesite"),
+    ).toBe("Lax");
 
     const user = await env.DB.prepare(
       "SELECT github_id, name, is_public FROM users",
@@ -300,7 +297,7 @@ describe("Google sign-in", () => {
     expect(target.origin).toBe("https://accounts.google.com");
     expect(target.searchParams.get("scope")).toBe("openid email profile");
     expect(target.searchParams.get("client_id")).toBe("google-client-id");
-    expect(response.headers.get("set-cookie")).toContain("__Host-oauth-next=");
+    expect(setCookies(response).has("__Host-oauth-next")).toBe(true);
   });
 
   it("creates a user named after the given name, with no GitHub id", async () => {

@@ -12,10 +12,17 @@
 import { env, listDurableObjectIds, reset } from "cloudflare:test";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import migrations from "virtual:web-migrations";
-import { network } from "./network";
+import { answerUnexpected, network, unanswered } from "./network";
 
 beforeAll(() => network.enable());
-afterEach(() => network.resetHandlers());
+// network.use() puts a test's handlers before this fallback.
+beforeEach(() => network.use(answerUnexpected));
+afterEach(() => {
+  network.resetHandlers();
+  const requests = unanswered.splice(0);
+  if (requests.length > 0)
+    throw new Error(`No test handler answered: ${requests.join(", ")}`);
+});
 afterAll(() => network.disable());
 
 let restore: D1PreparedStatement[] = [];

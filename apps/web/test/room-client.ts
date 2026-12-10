@@ -4,7 +4,7 @@
 // referenced and block its eviction.
 import { env, SELF } from "cloudflare:test";
 import { expect, vi } from "vitest";
-import { seedCatalog } from "./catalog";
+import { seedCatalog } from "./seed-catalog";
 import { deezerTracks, network } from "./network";
 
 export type Message = Record<string, unknown>;
@@ -14,6 +14,8 @@ export const origin = "https://music.rising.sh";
 // Catalog track 100 + i is "Song i" in pop and 200 + i in rock; its Deezer
 // clip names the id, so a test reads the answer off the clip a device got.
 export async function stubChart(count: number) {
+  // Answer first: an earlier test's room may still be fetching clips.
+  network.use(deezerTracks());
   const titles = Array.from({ length: count }, (_, i) => ({
     id: 100 + i,
     title: `Song ${i}`,
@@ -24,7 +26,6 @@ export async function stubChart(count: number) {
     "rock",
     titles.map(({ id, title }) => ({ id: id + 100, title })),
   );
-  network.use(deezerTracks());
 }
 
 export const titleOfClip = (state: Message) => {

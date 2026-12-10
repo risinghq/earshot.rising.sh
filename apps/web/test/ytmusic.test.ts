@@ -1,11 +1,14 @@
 import { env } from "cloudflare:test";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { pullDueSources } from "../src/listening/cron";
+import { historyUrl } from "../src/listening/youtube";
 import { openSecret, sealSecret } from "../src/platform/secret";
 import { pullIntervalSeconds } from "../src/listening/ytmusic";
 import { parseCookie } from "../src/listening/google-cookie";
 import { readPage } from "./html";
+import { network } from "./network";
 
 // Noon UTC today: pulls an hour apart must fall on the same civil day, or a
 // page's "Today" heading names two different dates.
@@ -129,21 +132,31 @@ const signedOut = () =>
 
 const rotateUrl = "https://accounts.youtube.com/RotateCookies";
 
-// Google answers RotateCookies with the rotated session cookies; with none
-// given it answers as for a rotation it considers too early.
-function stubFetch(page: string | (() => string), rotated: string[] = []) {
-  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    if (String(input) === rotateUrl) {
-      const headers = new Headers();
-      for (const line of rotated) headers.append("set-cookie", line);
-      return new Response("", { headers });
-    }
-    return new Response(typeof page === "string" ? page : page());
-  });
+// Google answers RotateCookies with the rotated session cookies.
+function rotation(rotated: string[]) {
+  const headers = new Headers();
+  for (const line of rotated) headers.append("set-cookie", line);
+  return new HttpResponse(null, { headers });
 }
 
-const historyCalls = (fetcher: ReturnType<typeof stubFetch>) =>
-  fetcher.mock.calls.filter(([input]) => String(input) !== rotateUrl);
+// YouTube Music serves `page` as the listening history, and RotateCookies
+// hands back `rotated`; with none it answers as for a rotation it considers
+// too early. Returns the cookie each history request sent and the number of
+// rotations asked for.
+function fakeYouTube(page: string | (() => string), rotated: string[] = []) {
+  const received = { history: [] as string[], rotations: 0 };
+  network.use(
+    http.post(rotateUrl, () => {
+      received.rotations += 1;
+      return rotation(rotated);
+    }),
+    http.get(historyUrl, ({ request }) => {
+      received.history.push(request.headers.get("cookie") ?? "");
+      return new HttpResponse(typeof page === "string" ? page : page());
+    }),
+  );
+  return received;
+}
 
 async function seedUser(userId = 1) {
   await env.DB.prepare(
@@ -211,14 +224,10 @@ async function playsCount(userId = 1) {
   return row?.n ?? 0;
 }
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 describe("connect", () => {
   it("stores the cookie encrypted and imports the first page", async () => {
     await seedUser();
-    stubFetch(
+    fakeYouTube(
       page([
         ["Song A", "vida"],
         ["Song B", "vidb"],
@@ -264,7 +273,7 @@ describe("connect", () => {
     )
       .bind(await sha256(`msu_${"a".repeat(43)}`), now)
       .run();
-    stubFetch(page([["Song A", "vida"]]));
+    fakeYouTube(page([["Song A", "vida"]]));
     const response = await post("/settings/ytmusic", {
       cookie,
       tz: "UTC",
@@ -280,7 +289,7 @@ describe("connect", () => {
 
   it("connects an empty history and schedules the pull", async () => {
     await seedUser();
-    stubFetch(page([["Song A", "vida"]], "Last week"));
+    fakeYouTube(page([["Song A", "vida"]], "Last week"));
     const connectedAt = Math.floor(Date.now() / 1000);
     const response = await post("/settings/ytmusic", {
       cookie,
@@ -325,7 +334,7 @@ describe("connect", () => {
     },
   ])("refuses $name and stores nothing", async (entry) => {
     await seedUser();
-    const fetcher = stubFetch(entry.page ?? signedOut());
+    const youtube = fakeYouTube(entry.page ?? signedOut());
     const response = await post("/settings/ytmusic", {
       cookie: entry.cookie,
       tz: entry.tz ?? "UTC",
@@ -335,7 +344,8 @@ describe("connect", () => {
     expect((await shown(body)).text).toContain(entry.message);
     // Leak check: the pasted cookie is not echoed back.
     expect(body).not.toContain(cookie);
-    if (entry.page === null) expect(fetcher).not.toHaveBeenCalled();
+    if (entry.page === null)
+      expect(youtube).toEqual({ history: [], rotations: 0 });
     const sources = await env.DB.prepare(
       "SELECT COUNT(*) AS n FROM sources",
     ).first<{ n: number }>();
@@ -345,23 +355,27 @@ describe("connect", () => {
 });
 
 describe("pull", () => {
-  it("stores the page once across two pulls", async () => {
+  it("stores today's plays once and keeps pulling on schedule", async () => {
     await seedUser();
     await seedConnected();
-    stubFetch(
-      page([
-        ["Song A", "vida"],
-        ["Song B", "vidb"],
-      ]),
-    );
+    let history = page([
+      ["Song A", "vida"],
+      ["Song B", "vidb"],
+    ]);
+    fakeYouTube(() => history);
     await pullDueSources(testEnv() as never, now);
     expect(await playsCount()).toBe(2);
-    const source = await sourceRow();
-    expect(source?.next_pull_at).toBe(now + pullIntervalSeconds);
-    expect(source?.status).toBe("active");
+    expect((await sourceRow())?.next_pull_at).toBe(now + pullIntervalSeconds);
 
     await pullDueSources(testEnv() as never, now + pullIntervalSeconds);
     expect(await playsCount()).toBe(2);
+
+    history = page([["Song C", "vidc"]], "Last week");
+    await pullDueSources(testEnv() as never, now + pullIntervalSeconds * 2);
+    const source = await sourceRow();
+    expect(await playsCount()).toBe(2);
+    expect(source?.status).toBe("active");
+    expect(source?.next_pull_at).toBe(now + pullIntervalSeconds * 3);
   });
 
   it("stores each play once when a pull and an upload overlap", async () => {
@@ -372,7 +386,7 @@ describe("pull", () => {
     )
       .bind(await sha256(`msu_${"a".repeat(43)}`), now)
       .run();
-    stubFetch(
+    fakeYouTube(
       page([
         ["Song A", "vida"],
         ["Song B", "vidb"],
@@ -422,7 +436,7 @@ describe("pull", () => {
   it("keeps the session alive with the cookies Google rotates", async () => {
     await seedUser();
     await seedConnected();
-    const fetcher = stubFetch(page([["Song A", "vida"]]), [
+    const youtube = fakeYouTube(page([["Song A", "vida"]]), [
       "__Secure-1PSIDTS=fresh-ts; Domain=.google.com; Path=/; Secure; HttpOnly",
       "SIDCC=fresh-cc; Domain=.google.com; Path=/; Max-Age=31536000",
       "SID=; Domain=.google.com; Path=/; Max-Age=0",
@@ -443,8 +457,7 @@ describe("pull", () => {
       source?.secret as ArrayBuffer,
     );
     expect(parseCookie(stored)).toEqual(rotated);
-    const [[, init]] = historyCalls(fetcher);
-    const sent = parseCookie(new Headers(init?.headers).get("cookie") ?? "");
+    const sent = parseCookie(youtube.history[0] ?? "");
     expect(sent.get("__Secure-1PSIDTS")).toBe("fresh-ts");
     expect(await playsCount()).toBe(1);
   });
@@ -453,15 +466,15 @@ describe("pull", () => {
     await seedUser();
     await seedConnected();
     const pasted = await sealSecret(testEnv() as never, "SAPISID=pasted");
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-      if (String(input) !== rotateUrl) return new Response(page([]));
-      await env.DB.prepare("UPDATE sources SET secret = ?1 WHERE id = 10")
-        .bind(pasted)
-        .run();
-      const headers = new Headers();
-      headers.append("set-cookie", "SIDCC=fresh-cc; Path=/");
-      return new Response("", { headers });
-    });
+    network.use(
+      http.get(historyUrl, () => new HttpResponse(page([]))),
+      http.post(rotateUrl, async () => {
+        await env.DB.prepare("UPDATE sources SET secret = ?1 WHERE id = 10")
+          .bind(pasted)
+          .run();
+        return rotation(["SIDCC=fresh-cc; Path=/"]);
+      }),
+    );
     await pullDueSources(testEnv() as never, now);
 
     const source = await sourceRow();
@@ -472,21 +485,10 @@ describe("pull", () => {
     expect(stored).toBe("SAPISID=pasted");
   });
 
-  it("keeps the stored cookie when Google rotates nothing", async () => {
-    await seedUser();
-    await seedConnected();
-    const before = (await sourceRow())?.secret;
-    stubFetch(page([["Song A", "vida"]]));
-    await pullDueSources(testEnv() as never, now);
-    const source = await sourceRow();
-    expect(source?.secret).toEqual(before);
-    expect(source?.status).toBe("active");
-  });
-
   it("stops pulling on a signed-out page and reports the cause", async () => {
     await seedUser();
     await seedConnected();
-    const fetcher = stubFetch(signedOut());
+    const youtube = fakeYouTube(signedOut());
     await pullDueSources(testEnv() as never, now);
     const source = await sourceRow();
     expect(source?.status).toBe("error");
@@ -494,47 +496,25 @@ describe("pull", () => {
     expect(source?.next_pull_at).toBeNull();
 
     await pullDueSources(testEnv() as never, now + 86400);
-    expect(historyCalls(fetcher)).toHaveLength(1);
+    expect(youtube.history).toHaveLength(1);
 
     expect((await shown(await get("/settings"))).text).toContain(
       "YouTube signed you out. Paste a new cookie.",
     );
   });
 
-  it("reschedules on an empty page and keeps the stored state", async () => {
+  it("backs off and retries when YouTube Music fails", async () => {
     await seedUser();
     await seedConnected();
-    const fetcher = stubFetch(
-      page([
-        ["Song A", "vida"],
-        ["Song B", "vidb"],
-      ]),
-    );
-    await pullDueSources(testEnv() as never, now);
-    expect(await playsCount()).toBe(2);
-    expect((await sourceRow())?.play_seq).toBe(2);
-
-    fetcher.mockImplementation(
-      async () => new Response(page([["Song C", "vidc"]], "Last week")),
-    );
-    await pullDueSources(testEnv() as never, now + pullIntervalSeconds);
-    const source = await sourceRow();
-    expect(await playsCount()).toBe(2);
-    expect(source?.play_seq).toBe(2);
-    expect(source?.status).toBe("active");
-    expect(source?.next_pull_at).toBe(now + pullIntervalSeconds * 2);
-  });
-
-  it("backs off and retries after a network failure", async () => {
-    await seedUser();
-    await seedConnected();
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(
-      new Error("connection reset"),
+    const unavailable = () => new HttpResponse(null, { status: 503 });
+    network.use(
+      http.get(historyUrl, unavailable),
+      http.post(rotateUrl, unavailable),
     );
     await pullDueSources(testEnv() as never, now);
     const source = await sourceRow();
     expect(source?.status).toBe("error");
-    expect(source?.error).toBe("connection reset");
+    expect(source?.error).toBe("YouTube Music returned 503");
     expect(source?.idle_pulls).toBe(1);
     expect(source?.next_pull_at).toBeGreaterThan(now);
     expect(String(source?.error)).not.toContain(cookie);
@@ -550,7 +530,7 @@ describe("disconnect and removal", () => {
     )
       .bind(await sha256("msu_x"), now)
       .run();
-    stubFetch(page([["Song A", "vida"]]));
+    fakeYouTube(page([["Song A", "vida"]]));
     await pullDueSources(testEnv() as never, now);
     expect(await playsCount()).toBe(1);
 

@@ -364,7 +364,13 @@ describe("deezer_artist feed", () => {
   });
 
   it("keeps the fallback name for a busy or failed lookup, not a 404", async () => {
-    stubFetch([[/api\.deezer\.com\/artist\/999$/, { error: { code: 700 } }]]);
+    stubFetch([[/api\.deezer\.com\/artist\/999/, { error: { code: 700 } }]]);
+    network.use(
+      http.get(
+        /api\.deezer\.com\/artist\/888/,
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    );
     const busy = await get("/play/artist/999");
     expect(busy.status).toBe(200);
     expect((await read(busy)).text).toContain("Artist 999");
@@ -381,13 +387,18 @@ describe("deezer_artist feed", () => {
         /api\.deezer\.com\/artist\/27\/top/,
         { data: Array.from({ length: 12 }, (_, i) => deezerTrack(i, `S${i}`)) },
       ],
-      // Only the top endpoint is stubbed, so the name lookup fails with a 404
-      // fetch and the category keeps the fallback name.
       [/api\.deezer\.com\/artist\/999\/top/, { error: { code: 800 } }],
       [/api\.deezer\.com\/artist\/27$/, deezerArtist(27, "Radiohead")],
       [/api\.deezer\.com\/artist\/888\/top/, { data: [] }],
       [/api\.deezer\.com\/artist\/888$/, deezerArtist(888, "Empty Artist")],
     ]);
+    // The name lookup fails, so the category keeps the fallback name.
+    network.use(
+      http.get(
+        /api\.deezer\.com\/artist\/999$/,
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    );
     const unknown = await post("/play", {
       category: "artist-27-999",
       mode: "hard",

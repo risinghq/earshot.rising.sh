@@ -44,14 +44,33 @@ async function fetchCard(query = "") {
   return SELF.fetch(`https://music.rising.sh/u/alice.svg${query}`);
 }
 
+// What a viewer sees on a card: its background, each line of text, and the
+// "title · artist" of each row.
+async function readCard(svg: string) {
+  let surface: string | null = null;
+  await new HTMLRewriter()
+    .on("svg > rect", {
+      element(rect) {
+        surface = rect.getAttribute("fill");
+      },
+    })
+    .transform(new Response(svg))
+    .text();
+  return {
+    surface,
+    lines: await textAt(svg, "text"),
+    rows: await textAt(svg, 'text[x="46"]'),
+  };
+}
+
+const cardAt = async (query = "") =>
+  readCard(await (await fetchCard(query)).text());
+
 describe("card", () => {
   it("renders each theme", async () => {
     await seedUser();
-    const light = await (await fetchCard("?theme=light")).text();
-    const dark = await (await fetchCard("?theme=dark")).text();
-    expect(light).toContain("oklch(100% 0 0)");
-    expect(dark).toContain("oklch(23% 0.009 75)");
-    expect(dark).not.toBe(light);
+    expect((await cardAt("?theme=light")).surface).toBe("oklch(100% 0 0)");
+    expect((await cardAt("?theme=dark")).surface).toBe("oklch(23% 0.009 75)");
   });
 
   it("serves the headers the public surface requires", async () => {
@@ -95,14 +114,11 @@ describe("card", () => {
   it("bounds n to 1..10 rows with a default of 5", async () => {
     await seedUser();
     await seedTracks(["One", "Two", "Three", "Four", "Five", "Six", "Seven"]);
-    const defaultsTo = await (await fetchCard()).text();
-    expect(defaultsTo).toContain("Five");
-    expect(defaultsTo).not.toContain("Six");
-    const one = await (await fetchCard("?n=1")).text();
-    expect(one).toContain("One");
-    expect(one).not.toContain("Two");
-    const ten = await (await fetchCard("?n=10")).text();
-    expect(ten).toContain("Seven");
+    const titles = async (query: string) =>
+      (await cardAt(query)).rows.map((row) => row.split(" · ")[0]);
+    expect(await titles("")).toEqual(["One", "Two", "Three", "Four", "Five"]);
+    expect(await titles("?n=1")).toEqual(["One"]);
+    expect(await titles("?n=10")).toHaveLength(7);
   });
 
   it("answers 404 for a hidden or unknown user", async () => {
@@ -136,7 +152,7 @@ describe("card", () => {
     )
       .bind(now - 30, track?.id)
       .run();
-    const card = await (await fetchCard("?period=month")).text();
+    const card = await cardAt("?period=month");
     const profileHtml = await (
       await SELF.fetch("https://earshot.rising.sh/u/alice?period=month")
     ).text();
@@ -145,8 +161,10 @@ describe("card", () => {
       .toISOString()
       .slice(0, 16)
       .replace("T", " ");
-    expect(card).toContain(`${json.plays} plays`);
-    expect(card).toContain(`Updated ${updated} UTC`);
+    expect(card.lines).toContain(
+      `${json.plays} plays · ${json.unique_tracks} tracks · ${json.unique_artists} artists · last 30 days`,
+    );
+    expect(card.lines.at(-1)).toBe(`Updated ${updated} UTC`);
     expect(await textAt(profileHtml, "dd")).toContain(
       json.plays.toLocaleString("en-US"),
     );
@@ -166,8 +184,8 @@ describe("card", () => {
     expect(profile.meta.get("og:image")).toBe(
       "https://earshot.rising.sh/u/alice.svg",
     );
-    const secondCard = await (await fetchCard("?period=month&n=2")).text();
-    expect(secondCard).toContain(`Updated ${updated} UTC`);
+    const secondCard = await cardAt("?period=month&n=2");
+    expect(secondCard.lines.at(-1)).toBe(`Updated ${updated} UTC`);
   });
 });
 
@@ -194,14 +212,19 @@ describe("card text", () => {
     updated_at: now,
   } satisfies PeriodStats;
 
-  it("escapes markup in artist, title and name", () => {
-    const svg = renderCard(snapshot, 5, "light");
-    expect(svg).toContain("A&lt;&amp;&quot;&#39; title");
-    expect(svg).toContain("An&lt;&amp;&quot;&#39; artist");
-    expect(svg).not.toContain('A<&"');
+  it("shows markup in artist and title as text", async () => {
+    const track = { title: `<b>A</b> & "it's"`, artist: "<i>B</i>" };
+    const card = await readCard(
+      renderCard(
+        { ...snapshot, top_tracks: [{ ...track, plays: 3, image: null }] },
+        5,
+        "light",
+      ),
+    );
+    expect(card.rows).toEqual([`${track.title} · ${track.artist}`]);
   });
 
-  it("cuts text by display width with wide characters counting two", () => {
+  it("cuts text by display width with wide characters counting two", async () => {
     expect(displayWidth("ラーメン")).toBe(8);
     expect(displayWidth("🚀")).toBe(2);
     expect(displayWidth("🫠")).toBe(2);
@@ -216,22 +239,23 @@ describe("card text", () => {
     expect(cutToWidth("ラーメンラーメン", 10)).toBe("ラーメン…");
     expect(cutToWidth("あいうえおかき", 10)).toBe("あいうえ…");
     expect(cutToWidth("plain title", 20)).toBe("plain title");
-    const svg = renderCard(
-      {
-        ...snapshot,
-        top_tracks: [
-          {
-            title: "あいうえおかきくけこさしすせそ",
-            artist: "artist",
-            plays: 1,
-            image: null,
-          },
-        ],
-      },
-      5,
-      "light",
+    const card = await readCard(
+      renderCard(
+        {
+          ...snapshot,
+          top_tracks: [
+            {
+              title: "あいうえおかきくけこさしすせそ",
+              artist: "artist",
+              plays: 1,
+              image: null,
+            },
+          ],
+        },
+        5,
+        "light",
+      ),
     );
-    expect(svg).toContain("あいうえおかきくけこさし…");
-    expect(svg).not.toContain("せそ");
+    expect(card.rows).toEqual(["あいうえおかきくけこさし… · artist"]);
   });
 });

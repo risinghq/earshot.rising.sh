@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
+import { cookieValue } from "./cookies";
 import { network } from "./network";
 
 const origin = "https://earshot.rising.sh";
@@ -18,11 +19,6 @@ const testEnv = () => ({
   ANTRA_USERNAME: "u",
   ANTRA_PASSWORD: "p",
 });
-
-function cookieValue(response: Response, name: string) {
-  const header = response.headers.get("set-cookie") ?? "";
-  return new RegExp(`${name}=([^;]*)`).exec(header)?.[1];
-}
 
 async function signIn(user = { id: 7, login: "octo" }) {
   const begin = await app.fetch(

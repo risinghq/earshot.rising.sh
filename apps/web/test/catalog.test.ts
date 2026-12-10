@@ -2,9 +2,10 @@ import { env } from "cloudflare:test";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { seedCatalog } from "./catalog";
+import { cookieFrom } from "./cookies";
 import { readPage } from "./html";
 import { network } from "./network";
+import { seedCatalog } from "./seed-catalog";
 import { sha256Bytes } from "../src/account/auth";
 import { database } from "../src/platform/db";
 import {
@@ -226,15 +227,13 @@ describe("round outcomes", () => {
     network.use(oneTrack());
     const started = await post("/play", { category: "pop", mode: "normal" });
     expect(started.status).toBe(303);
-    const cookie = started.headers.get("set-cookie") ?? "";
-    expect(cookie).toContain("__Host-play-id=");
     const id = started.headers.get("location")!.slice(6);
     const served = await get(`/play/${id}`);
     expect(served.status).toBe(200);
     const answered = await post(
       `/play/${id}/answer`,
       { choice: "Song 0" },
-      cookie.split(";")[0],
+      cookieFrom(started, "__Host-play-id"),
     );
     expect(answered.status).toBe(303);
     const row = await env.DB.prepare(
@@ -294,11 +293,10 @@ describe("round outcomes", () => {
     expect(started.status).toBe(303);
     const id = started.headers.get("location")!.slice(6);
     await get(`/play/${id}`);
-    const cookie = started.headers.get("set-cookie") ?? "";
     await post(
       `/play/${id}/answer`,
       { choice: "Song 0" },
-      cookie.split(";")[0],
+      cookieFrom(started, "__Host-play-id"),
     );
     const row = await env.DB.prepare("SELECT era FROM round_outcomes").first<{
       era: number;

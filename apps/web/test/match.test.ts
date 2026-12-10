@@ -78,8 +78,7 @@ describe("matchmaker", () => {
     const ann = await joinRoom(matched.code, matched.token);
     await joinRoom(matchedBob.code, matchedBob.token);
     const state = (await ann.next(
-      (m) =>
-        m.type === "state" && (m.phase === "loading" || m.phase === "playing"),
+      (m) => m.type === "state" && m.phase === "playing",
     )) as { kind: string; mode: string; players: { name: string }[] };
     expect(state).toMatchObject({ kind: "match", mode: "normal" });
     expect(state.players.map((p) => p.name).sort()).toEqual(["Ann", "Bob"]);
