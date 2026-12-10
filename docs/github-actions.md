@@ -13,7 +13,8 @@ machine of your own. The Gist stays the option that needs no account anywhere.
   [personal access token](https://github.com/settings/personal-access-tokens/new)
   with the Gists permission. With `YOUTUBE_COOKIE`, give it the Secrets read and
   write permission on the repository too, so the workflow can store the cookie
-  Google renews. See [Renewed cookie](#renewed-cookie).
+  Google renews. A repository an organization owns needs a GitHub App for that
+  instead. See [Renewed cookie](#renewed-cookie).
 - Credentials for at least one provider. See [Providers](providers.md).
 
 ## Set up the Gist
@@ -83,9 +84,18 @@ history, as a browser does. When Google sends new session cookies, the program
 writes the renewed cookie to the file `YOUTUBE_COOKIE_OUT` names, and the
 **Store the renewed YouTube cookie** step saves it as the `YOUTUBE_COOKIE`
 secret with `gh secret set`. The step runs even when the program fails, because
-the file is written before the history fetch. A `GH_TOKEN` without the Secrets
+the file is written before the history fetch. A token without the Secrets
 permission fails the step, and the cookie falls behind the session until it
 stops working.
+
+A personal access token reaches only its owner's repositories, so it cannot
+store the cookie in a repository an organization owns. There, create a GitHub
+App owned by the organization with the repository permission Secrets set to read
+and write and no webhook, and install it on the repository. Store its client ID
+as the repository variable `APP_CLIENT_ID` and a private key as the secret
+`APP_PRIVATE_KEY`. While `APP_CLIENT_ID` is set, the workflow stores the cookie
+with a token minted from the App on each run, and `GH_TOKEN` needs only the
+Gists permission.
 
 The upload workflow does not renew the cookie. Use a separate session for it, as
 [Providers](providers.md#keep-the-cookie-working) describes.
