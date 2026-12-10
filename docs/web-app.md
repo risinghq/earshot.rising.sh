@@ -121,7 +121,9 @@ The pages are built from typed Hono JSX components in `src/ui/`: `Page` (the
 shell), `Section` (a card), `Stats`, `RankedList`, `PillLink` and `PillButton`,
 `Segmented`, `Notice`, `TokenDisplay`, `EmptyState` and `DayBars`. Each
 feature's pages compose them, such as `src/profile/page.tsx` and
-`src/account/settings.tsx`. `Page` renders the header and footer; each other
+`src/account/settings-page.tsx`. A feature keeps its views apart from its
+routes: `settings-page`, `friends-page` and `groups-page` render, and
+`settings`, `friends` and `groups` read data and answer requests. `Page` renders the header and footer; each other
 component has one job and takes typed props. The game's pages sit in the folder
 of their mode: `hub/page`, `solo/page` with `solo/round-page` and
 `solo/final-page`, `artist/page`, `board/page`, `match/page`, `room/page` and
