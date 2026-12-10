@@ -1,0 +1,152 @@
+/* Page head: title and lead, with a control beside them on desktop. */
+.head {
+  display: grid;
+  gap: 16px;
+}
+.head h1 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.head .lead {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.4;
+  margin-top: 8px;
+}
+.head .lead b {
+  color: var(--ink);
+}
+@media (min-width: 900px) {
+  .head {
+    align-items: flex-end;
+    display: flex;
+    gap: 32px;
+    justify-content: space-between;
+  }
+  .head h1 {
+    font-size: 56px;
+    letter-spacing: -0.04em;
+  }
+  .head .lead {
+    font-size: 18px;
+    margin-top: 10px;
+  }
+}
+
+.back-link {
+  align-items: center;
+  align-self: start;
+  border-radius: 12px;
+  color: var(--ink-2);
+  display: inline-flex;
+  font-size: 15px;
+  font-weight: 800;
+  gap: 4px;
+  height: 44px;
+  justify-self: start;
+  margin: 0 0 -16px -10px;
+  padding: 0 10px;
+  text-decoration: none;
+}
+.back-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.back-link svg {
+  fill: none;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6;
+  width: 18px;
+}
+@media (min-width: 900px) {
+  .back-link {
+    font-size: 16px;
+    height: 40px;
+  }
+}
+.hero-stage > .mosaic {
+  --r: 16px;
+  --s: 88px;
+}
+.hero-stage .mono-stack > .mono {
+  --s: 26px;
+  border-color: var(--stage);
+}
+.btn.is-play {
+  border-radius: 16px;
+  box-shadow: 0 5px 0 var(--accent-press);
+  font-size: 18px;
+  height: 56px;
+  margin-top: 16px;
+  width: 100%;
+}
+.btn.is-play svg {
+  fill: currentColor;
+  height: 20px;
+  stroke: none;
+  width: 20px;
+}
+.hero-stage.is-group > .mosaic {
+  --s: 96px;
+}
+@media (min-width: 900px) {
+  .hero-stage > .mosaic {
+    --r: 20px;
+    --s: 160px;
+  }
+  .btn.is-play {
+    align-self: flex-end;
+    font-size: 19px;
+    height: 60px;
+    margin-top: 0;
+    padding: 0 28px 0 22px;
+    width: auto;
+  }
+  .hero-stage.is-group > .mosaic {
+    --s: 180px;
+  }
+  .hero-stage.is-group > .mosaic {
+    grid-row: span 2;
+  }
+}
+.profile-id .mono {
+  --s: 60px;
+  box-shadow: 0 0 0 3px var(--stage-2);
+}
+.btn.is-stage {
+  background: var(--stage-ink);
+  border-color: var(--stage-ink);
+  box-shadow: none;
+  color: var(--stage);
+}
+.btn.is-stage-2 {
+  background: var(--stage-2);
+  border-color: var(--stage-2);
+  box-shadow: none;
+  color: var(--stage-ink);
+}
+@media (min-width: 900px) {
+  .profile-id .mono {
+    --s: 88px;
+    box-shadow: 0 0 0 4px var(--stage-2);
+  }
+  .note-row .btn {
+    height: 40px;
+  }
+}
+.trow .cover.is-disc {
+  --s: 36px;
+}
+@media (min-width: 900px) {
+  .top-card .cover {
+    --s: 48px;
+  }
+  .top-card .cover.is-disc {
+    --s: 40px;
+  }
+}

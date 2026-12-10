@@ -1,0 +1,360 @@
+/* Top tracks and artists: a meter shows each count against the first. On a
+   phone the title sits above the card, so the list carries the card; on
+   desktop the title moves inside and the section carries it. */
+.top-card {
+  display: grid;
+  gap: 12px;
+}
+.top-card > h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding: 0 4px;
+}
+.top-card > ol {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  list-style: none;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.trow {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+}
+.trow + .trow {
+  border-top: 1.5px solid var(--surface-2);
+}
+.trow .rank {
+  color: var(--ink-3);
+  flex: none;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+  width: 20px;
+}
+.trow .body {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.trow .line {
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.trow .title {
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trow .count {
+  flex: none;
+  font-size: 15px;
+  font-weight: 800;
+}
+.meter {
+  background: var(--surface-2);
+  border-radius: 3px;
+  height: 5px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+.meter > span {
+  background: var(--accent);
+  border-radius: 3px;
+  display: block;
+  height: 100%;
+  width: var(--pct);
+}
+.trow .tag {
+  color: var(--ink-3);
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+.trow.is-missing > :not(.tag) {
+  opacity: 0.5;
+}
+.trow .art {
+  display: none;
+}
+.top-pair {
+  display: grid;
+  gap: 24px;
+}
+/* Side by side only from 1100px: below that each card is too narrow for a
+   title plus its meter column. */
+@media (min-width: 1100px) {
+  .top-pair {
+    align-items: start;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  .top-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 24px;
+    gap: 0;
+    padding: 8px 8px 4px;
+  }
+  .top-card > h2 {
+    padding: 14px 14px 10px;
+  }
+  .top-card > ol {
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .top-card .trow {
+    border-top: 1.5px solid var(--surface-2);
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 24px 48px minmax(0, 1fr) clamp(96px, 28%, 160px);
+    min-height: 66px;
+    padding: 0 6px;
+  }
+  .top-card.is-artists .trow {
+    grid-template-columns: 24px 40px minmax(0, 1fr) clamp(96px, 28%, 140px);
+  }
+  .top-card .trow .line {
+    display: contents;
+  }
+  .top-card .trow .count {
+    display: none;
+  }
+  .top-card .trow .stat {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+  }
+  .top-card .trow .stat .meter {
+    flex: 1;
+    height: 6px;
+    margin: 0;
+  }
+  .top-card .trow .stat b {
+    font-size: 16px;
+    font-weight: 800;
+    text-align: right;
+    width: 26px;
+  }
+  .top-card .trow .body .meter {
+    display: none;
+  }
+  .playlist-card .trow {
+    grid-template-columns: 24px 48px minmax(0, 1fr) minmax(0, 0.8fr) auto;
+  }
+  .playlist-card .trow .art {
+    color: var(--ink-2);
+    display: block;
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 899px) {
+  .top-card .trow .stat {
+    display: none;
+  }
+}
+.card-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.card-title .count {
+  color: var(--ink-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+.prow {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 8px 0 14px;
+}
+.prow + .prow {
+  border-top: 1.5px solid var(--surface-2);
+}
+.prow .who {
+  align-items: center;
+  color: inherit;
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+}
+.prow .who-text {
+  display: grid;
+  min-width: 0;
+}
+.prow .name {
+  font-size: 17px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prow .sub {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.prow form {
+  display: contents;
+}
+.prow .tag {
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: 999px;
+  color: var(--ink-2);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  height: 26px;
+  padding: 0 10px;
+}
+.prow.is-request {
+  flex-wrap: wrap;
+  padding: 14px;
+}
+.prow.is-request .who {
+  flex: 1 1 100%;
+}
+.prow.is-request .actions {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+.prow.is-request .actions form {
+  display: flex;
+  flex: 1;
+}
+.prow.is-sent {
+  padding: 12px 8px 12px 14px;
+}
+@media (min-width: 900px) {
+  .card-title {
+    font-size: 20px;
+  }
+  .prow {
+    min-height: 68px;
+    padding: 0 8px 0 14px;
+  }
+  .prow.is-request {
+    flex-wrap: nowrap;
+    min-height: 72px;
+    padding: 0 14px;
+  }
+  .prow.is-request .who {
+    flex: 1;
+  }
+  .prow.is-request .actions {
+    flex: none;
+  }
+}
+
+.form-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+.form-hint {
+  color: var(--ink-2);
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.form-block {
+  display: grid;
+  gap: 8px;
+}
+.form-block > .form-label + .form-hint {
+  margin-top: -6px;
+}
+.field-line {
+  display: grid;
+  gap: 10px;
+}
+.field-wrap {
+  position: relative;
+}
+.field-wrap > .prefix {
+  color: var(--ink-3);
+  font-size: 16px;
+  left: 15px;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (min-width: 900px) {
+  .field-line {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+.field-line.is-inline {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.link-card {
+  background: var(--accent-tint);
+  border-radius: 20px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.link-card p {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.link-card .foot {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.link-card .foot span {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.link-card .foot form {
+  display: contents;
+}
+@media (min-width: 900px) {
+  .link-card {
+    border-radius: 24px;
+    padding: 24px;
+  }
+}
+
+.sub-switch {
+  justify-self: stretch;
+}
+.sub-switch .segmented {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .sub-switch {
+    justify-self: end;
+  }
+  .sub-switch .segmented {
+    width: auto;
+  }
+}

@@ -1,0 +1,27 @@
+/* Friends: people on the left, ways to add on the right; one column on the
+   phone with requests first. */
+.friends,
+.friends-col {
+  align-content: start;
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.friends.is-alone {
+  gap: 16px;
+  margin-inline: auto;
+  max-width: 440px;
+  width: 100%;
+}
+.people-none {
+  color: var(--ink-2);
+  font-size: 14px;
+  padding: 16px;
+}
+@media (min-width: 900px) {
+  .friends:not(.is-alone) {
+    align-items: start;
+    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

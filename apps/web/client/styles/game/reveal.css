@@ -1,0 +1,211 @@
+/* Reveal: the stage turns into the now-playing card and the ring shrinks to
+   a pause button in its corner, so the clip keeps playing. */
+.player.is-reveal {
+  align-items: stretch;
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+  padding: 14px;
+}
+.player.is-reveal
+  > :is(
+    .player-top,
+    .player-head,
+    .player-wave,
+    .player-foot,
+    .player-hint,
+    .player-wait,
+    .player-loading
+  ) {
+  display: none;
+}
+.player.is-reveal .player-ring {
+  background: var(--stage-2);
+  height: 36px;
+  margin: 0;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  transition: none;
+  width: 36px;
+  z-index: 1;
+}
+.player.is-reveal .player-ring::before {
+  content: none;
+}
+.player.is-reveal .player-toggle {
+  background: transparent;
+  box-shadow: none;
+  color: var(--stage-ink);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  transform: none;
+  width: 100%;
+}
+.player.is-reveal .player-toggle svg {
+  height: 16px;
+  width: 16px;
+}
+.now {
+  animation: now-in 240ms var(--ease);
+  column-gap: 14px;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+}
+@keyframes now-in {
+  from {
+    opacity: 0;
+  }
+}
+.now-cover {
+  aspect-ratio: 1;
+  border-radius: 16px;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  width: 120px;
+}
+.now-label {
+  align-items: center;
+  color: var(--stage-ink-2);
+  display: flex;
+  font-size: 12px;
+  font-weight: var(--weight-heavy);
+  gap: 6px;
+  letter-spacing: 0.08em;
+  min-height: 36px;
+  padding-right: 44px;
+  text-transform: uppercase;
+}
+.now-eq {
+  align-items: end;
+  color: var(--accent);
+  display: inline-flex;
+  gap: 2px;
+  height: 12px;
+  width: 18px;
+}
+.now-eq i {
+  --s: 1;
+  animation: wave 600ms var(--ease) infinite alternate;
+  background: currentColor;
+  border-radius: 1px;
+  height: 100%;
+  transform-origin: 50% 100%;
+  width: 3px;
+}
+.now-eq i:nth-child(2) {
+  animation-delay: -200ms;
+}
+.now-eq i:nth-child(3) {
+  animation-delay: -400ms;
+}
+.now-eq i:nth-child(4) {
+  animation-delay: -100ms;
+}
+body:not(.clip-live) .now-eq i {
+  animation: none;
+  transform: scaleY(0.4);
+}
+.now-song {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  min-width: 0;
+}
+/* Two title lines, one byline and one work line keep the card within the
+   question stage's height on a phone. */
+.now-title {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  font-size: 24px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.now-by,
+.now-work {
+  color: var(--stage-ink-2);
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.now-work {
+  font-size: 13px;
+}
+.now-links {
+  align-items: center;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.now-link {
+  align-items: center;
+  color: var(--stage-ink);
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: var(--weight-strong);
+  gap: 5px;
+  text-decoration: none;
+}
+.now-link-long {
+  display: none;
+}
+.out-icon {
+  fill: none;
+  height: 14px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  width: 14px;
+}
+.sheet-report {
+  flex: none;
+}
+.sheet-report > summary {
+  align-items: center;
+  border-radius: 10px;
+  color: var(--stage-ink-2);
+  display: inline-flex;
+  gap: 6px;
+  justify-content: center;
+  min-height: 32px;
+  min-width: 32px;
+}
+.sheet-report > summary::after {
+  display: none;
+}
+.report-flag svg {
+  display: block;
+  fill: currentColor;
+  height: 16px;
+  width: 16px;
+}
+.report-label {
+  display: none;
+}
+.now .report-done {
+  color: var(--stage-ink-2);
+  flex: none;
+  margin: 0 0 0 auto;
+}
+.now:has(.sheet-report[open]) .now-links {
+  flex-wrap: wrap;
+}
+.now .sheet-report[open] {
+  flex: 0 0 100%;
+}
+.now .report-form {
+  flex-wrap: wrap;
+}

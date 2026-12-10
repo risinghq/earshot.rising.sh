@@ -1,0 +1,22 @@
+/* No column declaration here may be caught. */
+.a {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.b {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.c {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.d {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.e {
+  grid-auto-columns: 96px;
+}
+.f {
+  --cols: 40px minmax(0, 1fr) 120px;
+}
+.g {
+  grid-template-rows: 1fr auto;
+}

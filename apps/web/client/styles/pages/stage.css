@@ -1,0 +1,90 @@
+/* The dark stage card that opens a genre board, a profile and a group. */
+.hero-stage {
+  align-items: center;
+  background: var(--stage);
+  border-radius: 28px;
+  color: var(--stage-ink);
+  column-gap: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 16px;
+}
+.hero-stage > .hero-foot {
+  grid-column: 1 / -1;
+}
+.kicker {
+  color: var(--stage-ink-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-title {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.hero-sub {
+  color: var(--stage-ink-2);
+  font-size: 14px;
+  margin-top: 6px;
+}
+.hero-sub.with-stack {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+.hero-note {
+  color: var(--stage-ink-2);
+  font-size: 13px;
+  margin-top: 12px;
+  text-align: center;
+}
+.hero-stage.is-group .hero-title {
+  font-size: 30px;
+}
+@media (min-width: 900px) {
+  .hero-stage {
+    border-radius: 32px;
+    column-gap: 28px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 24px;
+  }
+  .hero-stage > .hero-foot {
+    align-self: end;
+    grid-column: auto;
+  }
+  .hero-title {
+    font-size: 72px;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  .hero-sub {
+    font-size: 16px;
+    margin-top: 10px;
+  }
+  .hero-stage.is-group {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .hero-stage.is-group .hero-title {
+    font-size: 64px;
+  }
+  .hero-stage.is-group .hero-foot {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    grid-column: 2;
+    margin-top: 20px;
+  }
+  .hero-stage.is-group .hero-text {
+    align-self: end;
+  }
+  .hero-stage.is-group .hero-note {
+    margin: 0;
+    max-width: 240px;
+    text-align: left;
+  }
+}

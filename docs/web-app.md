@@ -186,9 +186,16 @@ The stylesheet is split by the component it styles, one file per area in
 | `screen` | the TV                     | the room's TV page             |
 
 `Page` takes the list as `styles`, defaulting to `common` and `site`, plus
-`game` under the game chrome. A rule shared by two groups belongs in
-`controls.css`. A group loads after `common`, so a rule that overrides a control
-wins without extra specificity.
+`game` under the game chrome. Each group is an entry file that imports one file
+per part from its folder (`controls/`, `pages/`, `game/`, `room/`), in cascade
+order; Vite inlines the imports at build time. A rule shared by two groups
+belongs in `controls/`. A group loads after `common`, so a rule that overrides a
+control wins without extra specificity.
+
+A grid column that holds text is `minmax(0, 1fr)`, never a bare `1fr`: a bare
+track never shrinks below its content, so one long name widens the page.
+`bun run lint` runs `scripts/check-grid-tracks.ts`, which fails on a bare `fr`
+column after proving on its fixtures that it still finds one.
 
 The server renders every page with Hono JSX. A page that changes while it is
 open draws that part in the browser with Solid, in TypeScript under `client/`:

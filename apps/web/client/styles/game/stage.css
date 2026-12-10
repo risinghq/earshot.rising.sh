@@ -1,0 +1,249 @@
+/* On a phone the stage carries the round and the question (.player-head),
+   so the page heading stays for screen readers only. */
+.round-count {
+  display: none;
+}
+.round-title {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 24px;
+  padding-top: 16px;
+}
+.round-keys {
+  display: none;
+}
+#round[data-phase="reveal"] {
+  padding-bottom: 240px;
+}
+#round[data-phase="reveal"] .round-keys {
+  display: none;
+}
+/* On a phone the question's stage has the now-playing card's shape and
+   height: the ring where the cover lands, the round and the question where
+   the title lands, the clock where the links land. The answers below then
+   stay put when the verdict arrives. */
+.player {
+  align-items: start;
+  background: var(--stage);
+  border-radius: 28px;
+  color: var(--stage-ink);
+  column-gap: 14px;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  margin-top: 12px;
+  min-height: 184px;
+  padding: 14px;
+  position: relative;
+}
+.player-head {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 0;
+}
+.player-round {
+  align-items: center;
+  color: var(--stage-ink-2);
+  display: flex;
+  font-size: 12px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.08em;
+  min-height: 36px;
+  padding-right: 44px;
+  text-transform: uppercase;
+}
+.player-ask {
+  font-size: 24px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-top: 4px;
+}
+.player audio {
+  display: none;
+}
+@media (scripting: none) {
+  .player audio {
+    display: block;
+  }
+}
+.player-top {
+  align-items: center;
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: space-between;
+  justify-self: end;
+  min-height: 36px;
+  z-index: 1;
+}
+.player-tag {
+  align-items: center;
+  background: var(--stage-2);
+  border-radius: var(--radius-pill);
+  display: none;
+  font-size: 13px;
+  font-weight: var(--weight-strong);
+  height: 30px;
+  padding: 0 12px;
+}
+.player-sound {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+.player-mute {
+  background: var(--stage-2);
+  border-radius: 50%;
+  box-shadow: none;
+  color: var(--stage-ink);
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  width: 36px;
+}
+.player-mute:hover {
+  background: color-mix(in oklch, var(--stage-2) 80%, var(--stage-ink));
+}
+.player-mute svg {
+  fill: none;
+  height: 22px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 22px;
+}
+.player-mute .mute-body {
+  fill: currentColor;
+  stroke: none;
+}
+.player-mute .mute-off,
+.player-mute[aria-pressed="true"] .mute-on {
+  display: none;
+}
+.player-mute[aria-pressed="true"] .mute-off {
+  display: inline;
+}
+.player-volume {
+  accent-color: var(--stage-ink);
+  display: none;
+  width: 96px;
+}
+.player-ring {
+  align-items: center;
+  background: conic-gradient(
+    var(--accent) calc(var(--left) * 360deg),
+    var(--stage-2) 0
+  );
+  border-radius: 50%;
+  display: flex;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  height: 120px;
+  justify-content: center;
+  position: relative;
+  transition: --left 220ms linear;
+  width: 120px;
+}
+.player-ring::before {
+  background: var(--stage);
+  border-radius: 50%;
+  content: "";
+  inset: 7px;
+  position: absolute;
+}
+.player-toggle {
+  --ledge: var(--accent-press);
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 4px 0 var(--accent-press);
+  color: var(--on-accent);
+  height: 84px;
+  min-height: 0;
+  padding: 0;
+  position: relative;
+  width: 84px;
+  z-index: 1;
+}
+.player-toggle:hover {
+  background: color-mix(in oklch, var(--accent) 90%, var(--ink));
+}
+.player-toggle:active {
+  box-shadow: 0 1px 0 var(--accent-press);
+  transform: translateY(4px);
+}
+.player-toggle svg {
+  fill: currentColor;
+  height: 32px;
+  width: 32px;
+}
+.player-loading {
+  display: none;
+}
+.player-wave {
+  align-items: center;
+  align-self: stretch;
+  display: none;
+  height: 40px;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.player-wave i {
+  background: var(--genre, oklch(0.76 0.14 350));
+  border-radius: 2px;
+  flex: none;
+  height: 100%;
+  opacity: 0.35;
+  transform: scaleY(calc(var(--s) * 0.5));
+  transition: opacity var(--duration-base) var(--ease);
+  width: 4px;
+}
+.player-wave i:nth-child(n + 35) {
+  display: none;
+}
+.clip-live .player-wave i {
+  animation: wave var(--d) ease-in-out var(--delay) infinite alternate;
+  opacity: 1;
+  transform: scaleY(var(--s));
+}
+/* client/wave.ts sets each bar's transform from the clip's own loudness; an
+   animation would override the inline value. */
+.player-wave.is-following i {
+  animation: none;
+  opacity: 1;
+}
+.player-hint,
+.player-wait {
+  display: none;
+}
+.player-foot {
+  align-items: baseline;
+  align-self: end;
+  color: var(--stage-ink-2);
+  display: flex;
+  font-size: 14px;
+  font-weight: var(--weight-strong);
+  gap: 14px;
+  grid-column: 2;
+  grid-row: 3;
+  margin-top: 8px;
+}
+.player-foot b {
+  color: var(--stage-ink);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-heavy);
+}
+.player-worth {
+  color: var(--stage-ink-2);
+}

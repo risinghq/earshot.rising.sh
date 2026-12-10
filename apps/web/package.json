@@ -10,7 +10,7 @@
     "deploy": "wrangler deploy",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "lint": "oxlint src test bench client",
+    "lint": "oxlint src test bench client scripts/check-grid-tracks.ts && bun scripts/check-grid-tracks.ts",
     "pretest": "vite build",
     "test": "vitest run",
     "pretypecheck": "vite build",

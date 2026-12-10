@@ -1,0 +1,248 @@
+/* The round: every choice keeps one height, so a long title or a pick never
+   moves the list. */
+.room .choice {
+  height: var(--choice-h);
+  min-height: 0;
+}
+.room .choice-label {
+  flex: 1;
+}
+.room :is(.choice-title, .choice-artist) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room .choice.is-picked {
+  background: var(--surface);
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transform: none;
+}
+.room .choices.is-locked .choice:not(.is-picked) {
+  opacity: 0.5;
+}
+.room :is(.choice-lock, .choice-you) {
+  flex: none;
+  font-size: 13px;
+  font-weight: var(--weight-heavy);
+  min-width: 68px;
+  text-align: right;
+}
+.room .choice-you {
+  background: none;
+  line-height: inherit;
+  padding: 0;
+  position: static;
+}
+/* The round's card. One box from the question to the reveal: chips keep
+   their cells while their state changes, so nothing reflows. On a phone
+   the box sits at the bottom of the round and, at the reveal, gains the
+   sheet's chrome with the verdict as its header. */
+.room-slot {
+  --chip-room: 48px;
+  --verdict-h: 52px;
+}
+.room #round {
+  padding-bottom: 180px;
+  position: relative;
+}
+.room-slot {
+  background: var(--bg);
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  left: 0;
+  padding: 8px 16px 16px;
+  position: absolute;
+  right: 0;
+  transition:
+    background-color 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+.room-slot[data-v] {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  border-top: 2px solid var(--v-ink);
+  box-shadow: 0 -12px 32px -12px rgb(23 22 26 / 0.18);
+}
+.room-slot[data-v="right"] {
+  --v-ink: var(--right);
+}
+.room-slot:is([data-v="wrong"], [data-v="late"]) {
+  --v-ink: var(--wrong);
+}
+.room-verdict {
+  align-items: center;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  display: none;
+  gap: 12px;
+  height: var(--verdict-h);
+  margin: 0;
+  max-width: none;
+}
+.room-slot[data-v] .room-verdict {
+  display: flex;
+}
+.room-verdict :is(.v-word, .v-pts) {
+  color: var(--v-ink);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.02em;
+}
+.room-verdict .v-place {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: var(--weight-heavy);
+  margin-left: auto;
+}
+.room-slot-card {
+  display: grid;
+  gap: 10px;
+}
+.room-slot[data-v] .room-slot-head {
+  display: none;
+}
+.room-slot-head {
+  display: flex;
+  font-size: 15px;
+  font-weight: var(--weight-heavy);
+  justify-content: space-between;
+  margin: 0;
+  max-width: none;
+}
+.room-slot-head b {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.room-chips {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.room-chip {
+  align-items: center;
+  border: 1.5px dashed var(--press);
+  border-radius: 14px;
+  color: var(--ink-3);
+  /* A phone cell is narrow: the avatar and name share the first line, and
+     the status takes the cell's whole width under them. */
+  column-gap: 4px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: var(--chip-room);
+  min-width: 0;
+  padding: 0 6px;
+  transition:
+    background-color var(--duration-base) var(--ease),
+    color var(--duration-base) var(--ease);
+}
+.room-chip .mono {
+  --s: 14px;
+}
+.c-text {
+  display: contents;
+  line-height: 1.15;
+}
+.c-text :is(b, small) {
+  font-size: 13px;
+  font-weight: var(--weight-heavy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-text small {
+  font-size: 12px;
+  font-weight: var(--weight-strong);
+  grid-column: 1 / -1;
+}
+.c-text b {
+  color: var(--ink);
+}
+.room-chip[data-s="waiting"] .c-text b {
+  color: var(--ink-3);
+}
+.room-chip[data-s="answered"] {
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  color: var(--bg);
+}
+.room-chip[data-s="answered"] .c-text b {
+  color: var(--bg);
+}
+.room-chip[data-s="right"] {
+  background: var(--right-tint);
+  border: 1.5px solid var(--right);
+}
+.room-chip[data-s="right"] .c-pts {
+  color: var(--right-ink);
+}
+.room-chip[data-s="wrong"] {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+}
+.room-chip[data-s="wrong"] .c-pts {
+  color: var(--wrong-ink);
+}
+.room-chip[data-s="none"] {
+  opacity: 0.8;
+}
+
+/* Before the clip the ring holds the round: "7 of 10" on a phone, with
+   "Get ready" beside it as the stage's heading; "Round 7 of 10 · Get
+   ready" inside the ring from 900px. */
+.room .player.is-loading .player-loading {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+.room .player-loading .r-kick {
+  color: var(--stage-ink-2);
+  font-size: 11px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.room .player-loading .r-num {
+  font-size: 56px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.room .player-loading .r-word,
+.room .player-loading .r-go {
+  display: none;
+}
+.room .player-loading .r-of {
+  color: var(--stage-ink-2);
+  font-size: 13px;
+  font-weight: var(--weight-strong);
+}
+.room .player.is-loading .player-ring {
+  height: 132px;
+  width: 132px;
+}
+.room .player.is-loading .player-head {
+  align-self: center;
+  display: grid;
+}
+.room .player.is-loading .player-round {
+  display: none;
+}
+.room .player.is-loading .player-ask {
+  font-size: 26px;
+}
+.room .player-sub {
+  color: var(--stage-ink-2);
+  font-size: 14px;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+/* The phone's ready stage keeps the sound button and the round's stakes. */
+.room .player.is-loading :is(.player-top, .player-foot) {
+  display: flex;
+}

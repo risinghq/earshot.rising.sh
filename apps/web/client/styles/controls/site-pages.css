@@ -1,0 +1,80 @@
+/* Site pages: board, genre board, profile, friends, groups, a group,
+   settings, the sign-in card and the friend link. The values come from the
+   approved Claude Design file "Earshot Site Pages"; change them there first.
+   People get a monogram whose --hue the server sets from a hash of the name;
+   genres and tracks get a tile coloured from a hash of their name. */
+
+:is(input, textarea, select).field {
+  background: var(--surface);
+  border: 1.5px solid var(--press);
+  border-radius: var(--r-field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  height: var(--field-h);
+  min-height: 0;
+  padding: 0 14px;
+  width: 100%;
+}
+:is(input, textarea, select).field:focus-visible {
+  border: 2px solid var(--accent);
+  box-shadow: var(--focus);
+  outline: 0;
+}
+:is(input, textarea, select).field[aria-invalid="true"] {
+  background: var(--wrong-tint);
+  border-color: var(--wrong);
+}
+textarea.field {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  height: auto;
+  min-height: 96px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+select.field {
+  appearance: none;
+  background: var(--surface) var(--chevron) no-repeat right 14px center / 16px;
+  padding-right: 40px;
+}
+input.field[readonly] {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mono {
+  --l: var(--mono-l);
+  aspect-ratio: 1;
+  background: oklch(var(--l) var(--mono-c) var(--hue));
+  border-radius: 50%;
+  color: var(--mono-fg);
+  display: grid;
+  flex: none;
+  font-size: calc(var(--s, 40px) * 0.45);
+  font-weight: 800;
+  line-height: 1;
+  place-items: center;
+  width: var(--s, 40px);
+}
+.mono.is-waiting {
+  background: none;
+  border: 2px dashed oklch(var(--l) var(--mono-c) var(--hue));
+  color: oklch(var(--l) var(--mono-c) var(--hue));
+}
+.mono-stack {
+  align-items: center;
+  display: flex;
+}
+.mono-stack > .mono {
+  --s: 24px;
+  border: 2px solid var(--surface);
+  box-sizing: content-box;
+  font-size: 11px;
+  margin-right: -6px;
+}
+.mono-stack > .mono:last-child {
+  margin-right: 0;
+}

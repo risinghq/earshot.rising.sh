@@ -1,0 +1,210 @@
+/* Settings: a sticky section nav on desktop, chips on the phone. */
+.settings {
+  display: grid;
+  gap: 24px;
+}
+.settings-nav {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  overflow-x: auto;
+  padding: 0 16px;
+  scrollbar-width: none;
+}
+.settings-nav a {
+  flex: none;
+}
+.settings-nav a {
+  align-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 700;
+  height: 36px;
+  padding: 0 12px;
+  text-decoration: none;
+}
+.settings-nav a:first-child {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.settings-nav a.is-danger {
+  color: var(--wrong-ink);
+}
+.settings-nav .nav-foot {
+  display: none;
+}
+.settings-col {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+}
+.settings-col > section {
+  display: grid;
+  gap: 12px;
+  scroll-margin-top: 24px;
+}
+.settings-col > section > h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.settings-col > section > .lead {
+  color: var(--ink-2);
+  font-size: 15px;
+  margin-top: -6px;
+}
+.status-pill {
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: 999px;
+  color: var(--ink-2);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  height: 26px;
+  padding: 0 10px;
+}
+.status-pill.is-on {
+  background: var(--right-tint);
+  color: var(--right-ink);
+}
+.status-pill.is-bad {
+  background: var(--wrong-tint);
+  color: var(--wrong-ink);
+}
+.token-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.name-field {
+  max-width: 400px;
+}
+.code-chip {
+  background: var(--surface-2);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 1px 5px;
+}
+.steps {
+  counter-reset: step;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.steps > li {
+  align-items: baseline;
+  counter-increment: step;
+  display: flex;
+  gap: 10px;
+}
+.steps > li::before {
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: 50%;
+  color: var(--ink);
+  content: counter(step);
+  display: inline-flex;
+  flex: none;
+  font-size: 12px;
+  font-weight: 800;
+  height: 22px;
+  justify-content: center;
+  width: 22px;
+}
+details.disclosure .steps > li::before {
+  background: var(--surface);
+}
+.token-row {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.danger-card {
+  background: var(--surface);
+  border: 2px solid var(--wrong);
+  border-radius: 20px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  scroll-margin-top: 24px;
+}
+.danger-card h2 {
+  color: var(--wrong-ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+.danger-card p {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.danger-card code {
+  color: var(--ink);
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .settings {
+    align-items: start;
+    column-gap: 64px;
+    grid-template-columns: 240px minmax(0, 720px);
+  }
+  .settings-nav {
+    display: grid;
+    gap: 4px;
+    grid-column: 1;
+    margin: 0;
+    overflow: visible;
+    padding: 0;
+    position: sticky;
+    top: 24px;
+  }
+  .settings-nav a,
+  .settings-nav a:first-child {
+    background: none;
+    border-color: transparent;
+    border-radius: 12px;
+    color: var(--ink-2);
+    font-size: 16px;
+    height: 44px;
+    padding: 0 14px;
+  }
+  .settings-nav a:first-child {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+    font-weight: 800;
+  }
+  .settings-nav a.is-danger {
+    color: var(--wrong-ink);
+  }
+  .settings-nav .nav-foot {
+    border-top: 1.5px solid var(--line);
+    display: block;
+    margin-top: 16px;
+    padding-top: 20px;
+  }
+  .settings-col {
+    gap: 48px;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .settings-col > section > h2 {
+    font-size: 28px;
+  }
+  .danger-card {
+    border-radius: 24px;
+    padding: 24px;
+  }
+  .danger-card h2 {
+    font-size: 22px;
+  }
+}

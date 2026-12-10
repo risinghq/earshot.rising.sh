@@ -1,0 +1,274 @@
+/* The Next game step and the pick sheet come from the Claude Design file
+   "Earshot Room Flow". */
+/* A step of the results: it takes the whole phone screen, and from 900px
+   the results' column while the rounds stay beside it. */
+.room-done[data-step="next"] > :not(.room-next) {
+  display: none;
+}
+@media (min-width: 900px) {
+  .room-done[data-step="next"] > .results-rounds {
+    display: grid;
+  }
+  .room-done .room-next {
+    grid-area: main;
+    grid-row: 1 / -1;
+  }
+}
+.room-next {
+  display: grid;
+  gap: 16px;
+}
+.room-back {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  display: inline-flex;
+  font: inherit;
+  font-weight: var(--weight-heavy);
+  gap: 4px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+}
+.room-back svg {
+  fill: none;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  width: 20px;
+}
+.room-back:hover {
+  color: var(--ink);
+}
+.room-next-head h1 {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.room-next-head h1:focus {
+  outline: none;
+}
+.room-next-head p {
+  color: var(--ink-2);
+  margin: 6px 0 0;
+}
+.room-sugs {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+}
+.room-sugs-head {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+}
+.room-sugs-head h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.room-sugs-head small {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: var(--weight-strong);
+}
+.room-sug-empty {
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  color: var(--ink-2);
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  text-wrap: pretty;
+}
+.room-sug-empty[hidden] {
+  display: none;
+}
+.room-sug-list {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.room-sug {
+  align-items: center;
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  min-height: 64px;
+  padding: 8px 10px;
+}
+.room-sug[data-top] {
+  background: var(--accent-tint);
+}
+.room-sug-tile,
+.pick-art {
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: 10px;
+  color: var(--ink-3);
+  display: flex;
+  flex: none;
+  font-weight: var(--weight-heavy);
+  height: 44px;
+  justify-content: center;
+  object-fit: cover;
+  width: 44px;
+}
+.room-sug-text,
+.pick-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.room-sug-text b,
+.pick-text b {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room-sug-text small,
+.pick-text small {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.room-mine {
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+}
+.room-mine p {
+  display: grid;
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.room-mine small {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: var(--weight-heavy);
+}
+.room-mine-change {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-heavy);
+  min-height: 44px;
+  padding: 0 8px;
+}
+.room-mine-add {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.room-mine-add[hidden],
+.room-mine[hidden] {
+  display: none;
+}
+/* Six states each; a hover darkens and never lightens, and :active drops
+   the button by its shadow's depth. button:hover outranks a bare class, so
+   each state names the element. */
+button.btn-vote {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 0 var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-heavy);
+  height: 40px;
+  min-width: 64px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+button.btn-vote:hover {
+  background: var(--surface-2);
+  border-color: var(--press);
+}
+button.btn-vote:active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+button.btn-vote[aria-pressed="true"] {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  box-shadow: 0 2px 0 var(--accent);
+  color: var(--accent);
+}
+button.btn-vote[aria-pressed="true"]:hover {
+  background: var(--accent-tint-2);
+  color: var(--accent-press);
+}
+button.btn-vote:disabled {
+  background: var(--surface-2);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+button.btn-play-this {
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--accent-press);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: var(--weight-heavy);
+  height: 40px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+button.btn-play-this:hover {
+  background: var(--accent-press);
+  box-shadow: 0 3px 0 var(--accent-deep);
+}
+button.btn-play-this:active {
+  box-shadow: none;
+  transform: translateY(3px);
+}
+button.btn-play-this:disabled {
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--ink-3);
+}
+:is(.btn-vote, .btn-play-this, .room-back, .room-mine-change):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Rematch and Next game carry a second line: what each one plays. */
+.room-two-line {
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.1;
+}
+.room-two-line small {
+  font-size: 12px;
+  font-weight: var(--weight-strong);
+  opacity: 0.8;
+}
+.room-two-line small:empty {
+  display: none;
+}
+.room-done :is(.room-done-actions, .room-next-actions) {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.room-done :is(.room-done-actions, .room-next-actions) .room-wait {
+  grid-column: 1 / -1;
+}

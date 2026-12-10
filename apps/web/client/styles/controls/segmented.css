@@ -1,0 +1,96 @@
+/* A segmented control: a sunken track whose chosen option sits raised on a
+   small ledge. Options are radio labels or links. */
+.segmented {
+  background: var(--surface-2);
+  border-radius: 14px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+.segmented > label,
+.segmented > a {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1 1 0;
+  font-size: 15px;
+  font-weight: var(--weight-strong);
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.segmented > label:hover,
+.segmented > a:hover {
+  color: var(--ink);
+}
+.segmented input {
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 1px;
+}
+.segmented > label:has(input:checked),
+.segmented > a[aria-current="page"] {
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--press);
+  color: var(--ink);
+}
+.segmented > label:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (min-width: 900px) {
+  .segmented {
+    display: inline-flex;
+  }
+  .segmented > label,
+  .segmented > a {
+    flex: none;
+    padding: 0 20px;
+  }
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+fieldset legend {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.sections {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 1100px) {
+  .sections {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+.split {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+}

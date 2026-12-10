@@ -1,0 +1,96 @@
+/* The solo verdict sheet slides up over the answers on a phone. */
+#sheet {
+  animation: sheet-in 260ms var(--ease);
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  border-top: 2px solid var(--line);
+  bottom: 0;
+  box-shadow: 0 -12px 32px -12px rgba(23, 22, 26, 0.18);
+  left: 0;
+  padding: 20px 16px 28px;
+  position: fixed;
+  right: 0;
+  z-index: 40;
+}
+#sheet.is-good {
+  border-top-color: var(--right);
+}
+#sheet.is-bad {
+  border-top-color: var(--wrong);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+#sheet .sheet-in {
+  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.sheet-heading {
+  font-size: 30px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.is-good .sheet-heading {
+  color: var(--right);
+}
+.is-bad .sheet-heading {
+  color: var(--wrong);
+}
+#sheet .sheet-points {
+  align-self: end;
+  color: var(--right);
+  font-size: 40px;
+  font-weight: var(--weight-heavy);
+  grid-column: 2;
+  grid-row: 1 / 3;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+#sheet .sheet-points.is-none {
+  color: var(--ink-3);
+}
+.sheet-sub {
+  align-items: center;
+  color: var(--ink-2);
+  display: flex;
+  font-size: 14px;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sheet-streak {
+  align-items: center;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  color: var(--on-accent);
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: var(--weight-heavy);
+  height: 26px;
+  padding: 0 10px;
+}
+#sheet .sheet-next {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+}
+#sheet .sheet-next .pill {
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: var(--weight-heavy);
+  gap: 10px;
+  min-height: 58px;
+  width: 100%;
+}
+.sheet-next .pill.is-busy {
+  cursor: progress;
+  opacity: 0.7;
+}
+.sheet-kbd {
+  display: none;
+}
+.choices.is-locked .choice:not(.is-picked) {
+  opacity: 0.5;
+}

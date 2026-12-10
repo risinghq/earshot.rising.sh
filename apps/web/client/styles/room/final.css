@@ -1,0 +1,34 @@
+/* The final screen: standings are people, rounds are songs. */
+.room-done {
+  display: grid;
+  gap: 24px;
+  padding-bottom: 120px;
+}
+.room-done .board-rows li.is-you {
+  background: var(--accent-tint);
+}
+.room-standings .board-rank {
+  color: var(--accent-text);
+}
+.room-standings .room-person b {
+  font-size: 16px;
+}
+.room-done .round-rows li {
+  align-items: start;
+  display: grid;
+  column-gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  row-gap: 4px;
+}
+.room-done .round-rows .cover-tile {
+  grid-row: 1 / 3;
+}
+.room-done .round-points {
+  align-self: center;
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+.room-done .board-name a {
+  color: inherit;
+  text-decoration: none;
+}

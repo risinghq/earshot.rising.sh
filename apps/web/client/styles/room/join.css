@@ -1,0 +1,77 @@
+/* The join: the invite, who is in, then one field. */
+.room-join {
+  display: grid;
+  gap: 14px;
+  margin: 0 auto;
+  max-width: 480px;
+  padding: 8px 0 32px;
+  width: 100%;
+}
+.room-invite.is-join {
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 16px;
+}
+.room-invite.is-join .room-invite-head {
+  gap: 2px;
+}
+.room-who {
+  align-items: center;
+  color: var(--ink-2);
+  display: flex;
+  font-size: 14px;
+  gap: 10px;
+  padding: 0 4px;
+}
+.room-who[hidden] {
+  display: none;
+}
+.room-who .mono-stack > .mono {
+  border-color: var(--bg);
+}
+.room-join-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.room-join-title {
+  font-size: 28px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.room-field {
+  position: relative;
+}
+.room-field .field {
+  font-size: 18px;
+  height: 52px;
+  padding-right: 64px;
+}
+.room-field-count {
+  color: var(--ink-3);
+  font-size: 13px;
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.room-or {
+  align-items: center;
+  color: var(--ink-3);
+  display: flex;
+  font-size: 13px;
+  font-weight: var(--weight-strong);
+  gap: 12px;
+}
+.room-or::before,
+.room-or::after {
+  background: var(--line);
+  content: "";
+  flex: 1;
+  height: 1.5px;
+}

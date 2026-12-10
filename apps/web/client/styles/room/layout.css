@@ -1,0 +1,118 @@
+/* The room. Its round is the solo round; the lobby and the final screen use
+   the results parts. The game bar shows only during a round and the plain
+   header everywhere else. */
+.room:not([data-phase="round"]) > .game-bar,
+.room[data-phase="round"] > .results-head {
+  display: none;
+}
+.room-error {
+  margin: 8px 0;
+}
+/* The room's clock runs whether or not this phone plays, so a blocked clip
+   leaves the answers at full strength. */
+.room #round:has(.needs-click) :is(.choices, .guess) {
+  opacity: 1;
+}
+/* Sizes from the Claude Design file "Earshot Room". */
+.room {
+  --slot-h: 120px;
+  --choice-h: 64px;
+  --chip-h: 36px;
+  --tag-h: 22px;
+  --code-ls: 0.12em;
+}
+.room-label {
+  color: var(--stage-ink-2);
+  font-size: 12px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.room-note {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.room-note.is-center {
+  text-align: center;
+}
+.room-kbd {
+  display: none;
+}
+.room-mode {
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: var(--weight-heavy);
+  height: 28px;
+  padding: 0 10px;
+  position: absolute;
+  right: 16px;
+  top: 60px;
+  z-index: 2;
+}
+.room-mode.is-hard {
+  background: var(--ink);
+  color: var(--bg);
+}
+.room-mode:empty {
+  display: none;
+}
+/* On a phone the mode pill and the Devices button take a row between the
+   bar and the stage; the round's number lives in the ready ring. */
+.room #round {
+  margin-top: 56px;
+}
+.room .game-bar .room-mode {
+  left: 16px;
+  right: auto;
+  top: 66px;
+}
+.room .game-bar .room-devices {
+  position: absolute;
+  right: 16px;
+  top: 58px;
+  z-index: 2;
+}
+.room-devices {
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  display: inline-flex;
+  font-size: 15px;
+  font-weight: var(--weight-heavy);
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px 0 12px;
+}
+.room-devices svg {
+  fill: none;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 20px;
+}
+.room-devices:hover {
+  background: var(--surface-2);
+  border-color: var(--press);
+}
+.room-devices:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.room-devices[data-tv]::after {
+  background: var(--right);
+  border-radius: 50%;
+  content: "";
+  height: 8px;
+  width: 8px;
+}
+.room .player-round {
+  display: none;
+}

@@ -1,0 +1,217 @@
+/* Groups list. */
+.group-cards {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.group-card {
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--line);
+  color: inherit;
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  text-decoration: none;
+  transition:
+    box-shadow var(--press-duration) var(--ease),
+    transform var(--press-duration) var(--ease);
+}
+.group-card:active {
+  box-shadow: 0 1px 0 var(--line);
+  transform: translateY(3px);
+}
+.group-card .body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.group-card .name {
+  font-size: 18px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-card .members {
+  align-items: center;
+  color: var(--ink-2);
+  display: flex;
+  font-size: 14px;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .group-cards {
+    align-content: start;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .group-card {
+    align-items: stretch;
+    border-radius: 24px;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .group-card .name {
+    font-size: 22px;
+  }
+}
+.check-line {
+  align-items: flex-start;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+}
+.check-line > span {
+  display: grid;
+}
+
+/* Groups list: the cards, then the new-group form; side by side on desktop. */
+.groups {
+  display: grid;
+  gap: 24px;
+}
+.group-card > .chev {
+  fill: none;
+  flex: none;
+  height: 20px;
+  margin-left: auto;
+  stroke: var(--ink-3);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  width: 20px;
+}
+@media (min-width: 900px) {
+  .groups {
+    align-items: start;
+    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+  .group-card > .chev {
+    display: none;
+  }
+}
+.hero-empty h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-top: 16px;
+}
+.hero-empty p {
+  color: var(--stage-ink-2);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.top-card > header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.top-card > header h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.top-card > header .count {
+  color: var(--ink-3);
+  font-size: 14px;
+  font-weight: 700;
+}
+.playlist-card.is-folded .trow:nth-child(n + 9) {
+  display: none;
+}
+.show-all {
+  background: none;
+  border: 0;
+  border-top: 1.5px solid var(--surface-2);
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  min-height: 52px;
+  width: 100%;
+}
+.top-card:has(> .show-all:not([hidden])) > ol {
+  border-radius: 20px 20px 0 0;
+}
+.top-card > .show-all {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 0 0 20px 20px;
+  border-top: 0;
+  margin-top: -12px;
+}
+.group-side .prow {
+  padding-right: 14px;
+}
+details.disclosure.manage {
+  background: none;
+  border-radius: 0;
+  border-top: 1.5px solid var(--surface-2);
+}
+.manage > summary {
+  min-height: 56px;
+}
+.manage-body {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .hero-stage.is-empty .hero-foot {
+    flex-wrap: wrap;
+  }
+  .hero-empty {
+    flex: 1 1 100%;
+  }
+  .top-card > header {
+    padding: 14px 14px 10px;
+  }
+  .top-card > header h2 {
+    font-size: 20px;
+  }
+  .top-card > .show-all {
+    border: 0;
+    border-radius: 0;
+    border-top: 1.5px solid var(--surface-2);
+    margin-top: 0;
+  }
+  /* A browser without ::details-content keeps the panel a disclosure, since
+     a hidden summary would leave a closed panel no way to open. */
+  @supports selector(::details-content) {
+    .manage > summary {
+      display: none;
+    }
+    .manage::details-content {
+      content-visibility: visible;
+    }
+    .manage > .manage-body {
+      padding-top: 16px;
+    }
+  }
+}
+.leave-row {
+  align-items: center;
+  border-top: 1.5px solid var(--surface-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding-top: 16px;
+}
+.leave-row span {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+@media (max-width: 899px) {
+  .leave-row {
+    border: 0;
+    padding: 0;
+  }
+}

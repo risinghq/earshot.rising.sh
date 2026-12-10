@@ -1,0 +1,79 @@
+/* The skip link, the sound mark, the page shell and quiet text. */
+.skip {
+  background: var(--accent-9);
+  border-radius: 0 0 var(--radius-sm) 0;
+  color: var(--on-accent);
+  font-weight: var(--weight-strong);
+  left: 0;
+  padding: var(--space-2) var(--space-4);
+  position: absolute;
+  text-decoration: none;
+  top: 0;
+  transform: translateY(-200%);
+  z-index: 10;
+}
+.skip:focus-visible {
+  transform: none;
+}
+.sound-mark {
+  fill: var(--accent);
+  flex: none;
+  height: 26px;
+  width: 26px;
+}
+.sound-mark rect {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.nav-icon {
+  fill: currentColor;
+  height: 24px;
+  width: 24px;
+}
+@media (min-width: 900px) {
+  .site-name .sound-mark {
+    height: 30px;
+    width: 30px;
+  }
+  .site-nav .nav-icon {
+    display: none;
+  }
+}
+.account > summary .mono {
+  --s: 30px;
+}
+@media (min-width: 900px) {
+  .account > summary .mono {
+    --s: 32px;
+  }
+}
+
+.shell {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: var(--space-16);
+  padding-top: var(--space-8);
+}
+.meta,
+.hint,
+.form-row small,
+.muted,
+.track small,
+.footer {
+  color: var(--fg-muted);
+}
+.hint,
+.form-row small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

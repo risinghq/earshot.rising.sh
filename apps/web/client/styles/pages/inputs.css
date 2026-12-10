@@ -1,0 +1,110 @@
+/* The checkbox, the disclosure and the stage's segmented control. */
+.check {
+  appearance: none;
+  border: 2px solid var(--press);
+  border-radius: 7px;
+  cursor: pointer;
+  display: grid;
+  flex: none;
+  height: 24px;
+  margin: 0;
+  min-height: 0;
+  padding: 0;
+  place-content: center;
+  width: 24px;
+}
+.check:checked {
+  background: var(--accent) var(--tick) center / 15px no-repeat;
+  border-color: var(--accent);
+}
+.check:focus-visible {
+  box-shadow: var(--focus);
+  outline: 0;
+}
+
+details.disclosure {
+  background: var(--surface-2);
+  border-radius: var(--r-field);
+}
+details.disclosure > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 800;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 46px;
+  padding: 0 14px;
+}
+details.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+details.disclosure > summary::after {
+  background: var(--chevron) center / 16px no-repeat;
+  content: "";
+  height: 16px;
+  transition: transform 160ms var(--ease);
+  width: 16px;
+}
+details.disclosure[open] > summary::after {
+  transform: rotate(180deg);
+}
+details.disclosure > :not(summary) {
+  padding: 0 14px 14px;
+}
+
+.segmented .badge {
+  align-items: center;
+  background: var(--accent);
+  border-radius: 999px;
+  color: var(--on-accent);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  height: 20px;
+  justify-content: center;
+  margin-left: 8px;
+  min-width: 20px;
+  padding: 0 5px;
+}
+.segmented.is-stage {
+  background: var(--stage-2);
+}
+.segmented.is-stage > a {
+  color: var(--stage-ink-2);
+  min-height: 38px;
+}
+.segmented.is-stage > a:hover {
+  color: var(--stage-ink);
+}
+.segmented.is-stage > a[aria-current="page"] {
+  background: var(--stage-ink);
+  box-shadow: none;
+  color: var(--stage);
+  font-weight: 800;
+}
+@media (min-width: 900px) {
+  .segmented.is-stage {
+    display: flex;
+  }
+  .segmented.is-stage > a {
+    flex: 1 1 0;
+    min-height: 40px;
+  }
+}
+
+.sect-title {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.sect-title h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.sect-title .aside {
+  color: var(--ink-3);
+  font-size: 14px;
+}
