@@ -39,8 +39,8 @@
   margin-right: auto;
   text-decoration: none;
 }
-.site-header > .wrap > .pill {
-  box-shadow: inset 0 0 0 1.5px var(--line);
+.site-header > .wrap > .btn {
+  --lift: 0px;
   font-size: 15px;
   font-weight: var(--weight-strong);
   padding: 0 var(--space-4);
@@ -115,14 +115,16 @@ body:has(.site-nav) {
   body:has(.site-nav) {
     padding-bottom: 0;
   }
-  .site-header > .wrap > .pill {
+  .site-header > .wrap > .btn {
     background: var(--ink);
-    box-shadow: none;
+    border-color: var(--ink);
     color: var(--bg);
     margin-left: var(--space-3);
   }
-  .site-header > .wrap > .pill:hover {
+  .site-header > .wrap > .btn:hover {
     background: var(--ink-2);
+    border-color: var(--ink-2);
+    color: var(--bg);
   }
 }
 

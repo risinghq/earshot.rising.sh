@@ -163,7 +163,7 @@ export function Lobby(props: {
         </a>
         <div class="results-actions room-actions" id="lobby-actions">
           <button
-            class="pill large"
+            class="btn is-lg"
             id="change-category"
             type="button"
             hidden={!creator()}
@@ -172,7 +172,7 @@ export function Lobby(props: {
             Change category
           </button>
           <button
-            class="pill primary large"
+            class="btn is-primary is-lg"
             id="start-button"
             type="button"
             hidden={!creator()}

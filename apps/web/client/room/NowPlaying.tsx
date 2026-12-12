@@ -94,7 +94,7 @@ export function NowPlaying(props: { room: Room }) {
                 <option value="wrong_title">Wrong title</option>
                 <option value="other">Other</option>
               </select>
-              <button class="pill small" type="submit">
+              <button class="btn is-sm" type="submit">
                 Send report
               </button>
               <Show when={failed()}>

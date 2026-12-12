@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { SignedInUser } from "../platform/session";
 import { database, t } from "../platform/db";
-import { PillButton } from "../ui/pill";
+import { Button } from "../ui/button";
 import { adminPage, field, Group, logAction, type AdminEnv } from "./shell";
 
 type ReportRow = typeof t.trackReports.$inferSelect;
@@ -55,9 +55,9 @@ function reportsPage(user: SignedInUser, reports: ReportRow[]) {
               <input type="hidden" name="id" value={report.id} />
               <label for={`res-${report.id}`}>Resolution</label>
               <input id={`res-${report.id}`} name="resolution" type="text" />
-              <PillButton variant="primary" small type="submit">
+              <Button variant="primary" size="sm" type="submit">
                 Resolve
-              </PillButton>
+              </Button>
             </form>
           </div>
         ))

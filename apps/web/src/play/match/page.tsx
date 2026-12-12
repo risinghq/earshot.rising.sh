@@ -56,7 +56,7 @@ export function matchPage(
                 />
               </div>
               <div>
-                <button class="pill primary" type="submit">
+                <button class="btn is-primary" type="submit">
                   Find a match
                 </button>
               </div>
@@ -79,11 +79,11 @@ export function matchPage(
               <form method="post" action="/play">
                 <input type="hidden" name="category" value={category.slug} />
                 <input type="hidden" name="mode" value={defaultMode} />
-                <button class="pill" type="submit">
+                <button class="btn" type="submit">
                   Play solo
                 </button>
               </form>
-              <button class="pill" id="match-stop" type="button">
+              <button class="btn" id="match-stop" type="button">
                 Keep waiting
               </button>
             </div>

@@ -78,8 +78,9 @@
   border-color: var(--stage);
 }
 .btn.is-play {
+  --ledge: var(--accent-press);
+  --lift: 5px;
   border-radius: 16px;
-  box-shadow: 0 5px 0 var(--accent-press);
   font-size: 18px;
   height: 56px;
   margin-top: 16px;
@@ -120,14 +121,14 @@
 }
 .btn.is-stage {
   background: var(--stage-ink);
+  --lift: 0px;
   border-color: var(--stage-ink);
-  box-shadow: none;
   color: var(--stage);
 }
 .btn.is-stage-2 {
   background: var(--stage-2);
+  --lift: 0px;
   border-color: var(--stage-2);
-  box-shadow: none;
   color: var(--stage-ink);
 }
 @media (min-width: 900px) {

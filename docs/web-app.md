@@ -118,7 +118,7 @@ test. Formatting and linting follow the repository: oxfmt and oxlint.
 ### The component layer
 
 The pages are built from typed Hono JSX components in `src/ui/`: `Page` (the
-shell), `Section` (a card), `Stats`, `RankedList`, `PillLink` and `PillButton`,
+shell), `Section` (a card), `Stats`, `RankedList`, `ButtonLink` and `Button`,
 `Segmented`, `Notice`, `TokenDisplay`, `EmptyState` and `DayBars`. Each
 feature's pages compose them, such as `src/profile/page.tsx` and
 `src/account/settings-page.tsx`. A feature keeps its views apart from its

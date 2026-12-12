@@ -1,5 +1,5 @@
 import { ScriptTag } from "../../ui/assets";
-import { PillButton, PillLink } from "../../ui/pill";
+import { Button, ButtonLink } from "../../ui/button";
 import { Page } from "../../ui/shell";
 import { SaveScoreCard } from "../../account/sign-in";
 import { forYouSlug } from "../catalog/foryou";
@@ -111,13 +111,13 @@ export function finalPage(
                   value={game.categorySlug}
                 />
                 <input type="hidden" name="mode" value={game.mode} />
-                <PillButton type="submit" variant="primary" large>
+                <Button type="submit" variant="primary" size="lg">
                   Play again
-                </PillButton>
+                </Button>
               </form>
-              <PillLink href="/" large>
+              <ButtonLink href="/" size="lg">
                 Genres
-              </PillLink>
+              </ButtonLink>
             </div>
           </div>
           {emptyBoard && (

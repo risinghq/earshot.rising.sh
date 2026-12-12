@@ -5,11 +5,6 @@
   --control-radius: var(--radius-sm);
   --field-radius: var(--radius-sm);
 }
-.dense button.small,
-.dense .pill.small {
-  font-size: inherit;
-  min-height: var(--control-height);
-}
 .admin {
   display: grid;
   gap: var(--space-6);

@@ -253,9 +253,9 @@ fieldset legend,
   min-width: 0;
   width: auto;
 }
-.way .inline-form .pill {
+.way .inline-form .btn {
   border-radius: 14px;
-  min-height: 48px;
+  height: 48px;
 }
 .way .hint {
   color: var(--ink-3);
@@ -401,10 +401,13 @@ fieldset legend,
   .way h3 {
     font-size: 18px;
   }
-  .way .inline-form input,
-  .way .inline-form .pill {
+  .way .inline-form input {
     border-radius: 12px;
     min-height: 44px;
+  }
+  .way .inline-form .btn {
+    border-radius: 12px;
+    height: 44px;
   }
   .way .hint {
     display: none;

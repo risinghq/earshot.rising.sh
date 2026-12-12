@@ -144,7 +144,7 @@ export function Page({
             </div>
           </details>
         ) : (
-          <a class="pill" href="/sign-in">
+          <a class="btn is-sm" href="/sign-in">
             Sign in
           </a>
         )}

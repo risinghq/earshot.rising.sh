@@ -4,7 +4,7 @@ import { hasGithub } from "../account/auth";
 import { database, t } from "../platform/db";
 import type { SignedInUser } from "../platform/session";
 import { forgetBoardsOf } from "../play/game/results";
-import { PillButton } from "../ui/pill";
+import { Button } from "../ui/button";
 import {
   adminPage,
   field,
@@ -41,9 +41,9 @@ function usersPage(
           value={q}
           placeholder="User name"
         />
-        <PillButton variant="primary" small type="submit">
+        <Button variant="primary" size="sm" type="submit">
           Search
-        </PillButton>
+        </Button>
         <small class="toolbar-count">
           {users.length} {users.length === 1 ? "user" : "users"}
         </small>
@@ -85,12 +85,12 @@ function usersPage(
                   name="tier"
                   value={row.tier === "paid" ? "free" : "paid"}
                 />
-                <PillButton
-                  variant={row.tier === "paid" ? "ghost" : "outline"}
-                  small
+                <Button
+                  variant={row.tier === "paid" ? "quiet" : "outline"}
+                  size="sm"
                 >
                   {row.tier === "paid" ? "Revoke paid" : "Grant paid"}
-                </PillButton>
+                </Button>
               </form>
               <form
                 method="post"
@@ -105,12 +105,12 @@ function usersPage(
                   name="hidden"
                   value={row.adminHidden === 1 ? "0" : "1"}
                 />
-                <PillButton
-                  variant={row.adminHidden === 1 ? "ghost" : "danger"}
-                  small
+                <Button
+                  variant={row.adminHidden === 1 ? "quiet" : "danger-soft"}
+                  size="sm"
                 >
                   {row.adminHidden === 1 ? "Show" : "Hide"}
-                </PillButton>
+                </Button>
               </form>
             </div>
           ))

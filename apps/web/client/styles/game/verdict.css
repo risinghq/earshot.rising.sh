@@ -76,15 +76,14 @@
   grid-column: 1 / -1;
   margin-top: 18px;
 }
-#sheet .sheet-next .pill {
+#sheet .sheet-next .btn {
   border-radius: 16px;
   font-size: 18px;
-  font-weight: var(--weight-heavy);
   gap: 10px;
-  min-height: 58px;
+  height: 58px;
   width: 100%;
 }
-.sheet-next .pill.is-busy {
+.sheet-next .btn.is-busy {
   cursor: progress;
   opacity: 0.7;
 }

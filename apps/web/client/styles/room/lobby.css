@@ -196,7 +196,7 @@
   flex: 1;
   padding-inline: 12px;
 }
-.room .results-actions .pill {
+.room .results-actions .btn {
   white-space: nowrap;
 }
 .room .choice-you .is-wide {

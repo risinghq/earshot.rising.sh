@@ -17,7 +17,7 @@ import {
 } from "../play/catalog/refresh";
 import { deezerPlaylistInfo } from "../play/catalog/sources";
 import { notFoundPage } from "../ui/not-found";
-import { PillButton } from "../ui/pill";
+import { Button } from "../ui/button";
 import {
   adminPage,
   field,
@@ -137,7 +137,7 @@ function indexPage(
           </div>
           <div class="group-row">
             <span class="row-side">
-              <PillButton variant="primary">Create category</PillButton>
+              <Button variant="primary">Create category</Button>
             </span>
           </div>
         </form>
@@ -213,17 +213,17 @@ function categoryPage(
         </form>
         <div class="group-row">
           <span class="row-side">
-            <button class="pill primary" type="submit" form="category-save">
+            <button class="btn is-primary" type="submit" form="category-save">
               Save category
             </button>
             <form method="post" action="/admin/refresh">
               <input type="hidden" name="slug" value={category.slug} />
-              <button class="pill outline" type="submit">
+              <button class="btn is-outline" type="submit">
                 Refresh sources
               </button>
             </form>
             <a
-              class="pill ghost"
+              class="btn is-quiet"
               href={`/admin/categories/${category.slug}/tracks`}
             >
               Tracks
@@ -262,9 +262,9 @@ function categoryPage(
             >
               <input type="hidden" name="id" value={source.id} />
               <input type="hidden" name="category" value={category.slug} />
-              <PillButton variant="danger" small>
+              <Button variant="danger-soft" size="sm">
                 Remove
-              </PillButton>
+              </Button>
             </form>
           </div>
         ))}
@@ -290,9 +290,9 @@ function categoryPage(
                     <option value={d}>{eraLabel(Number(d))}</option>
                   ))}
                 </select>
-                <PillButton variant="primary" small>
+                <Button variant="primary" size="sm">
                   Add this playlist
-                </PillButton>
+                </Button>
               </form>
             </div>
           </div>
@@ -314,9 +314,9 @@ function categoryPage(
               spellcheck={false}
               autocomplete="off"
             />
-            <PillButton variant="outline" small>
+            <Button variant="outline" size="sm">
               Look up
-            </PillButton>
+            </Button>
           </span>
         </form>
       </Group>
