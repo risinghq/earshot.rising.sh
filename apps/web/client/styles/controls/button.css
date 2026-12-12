@@ -1,0 +1,275 @@
+/* Bare buttons (menus, tiles, choices) start here and style themselves. */
+button {
+  align-items: center;
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--control-radius);
+  color: var(--fg);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-heavy);
+  justify-content: center;
+  min-height: var(--control-height);
+  min-width: 24px;
+  padding: 0 var(--space-5);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    box-shadow var(--press-duration) var(--ease),
+    transform var(--press-duration) var(--ease);
+}
+button:hover {
+  background: var(--neutral-2);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+button[type="submit"]:not([class]) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 calc(3px * var(--depth)) 0 var(--line);
+}
+button[type="submit"]:not([class]):active {
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 calc(1px * var(--depth)) 0 var(--line);
+  transform: translateY(calc(2px * var(--depth)));
+}
+
+/* A button stands on a solid ledge --lift tall in --ledge, and sinks the full
+   ledge when pressed. Both scale by --depth, so .dense lays it flat. Sizes:
+   is-sm 38px, default 44px, is-lg 52px, is-xl 56px. */
+.btn {
+  --ledge: var(--line);
+  --lift: 2px;
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 calc(var(--lift) * var(--depth)) 0 var(--ledge);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--weight-heavy);
+  gap: 8px;
+  height: 44px;
+  justify-content: center;
+  min-height: 0;
+  padding: 0 16px;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    box-shadow var(--press-duration) var(--ease),
+    transform var(--press-duration) var(--ease);
+}
+.btn:hover {
+  background: var(--neutral-2);
+  color: var(--ink);
+}
+.btn:active {
+  box-shadow: none;
+  transform: translateY(calc(var(--lift) * var(--depth)));
+}
+.btn svg {
+  fill: none;
+  flex: none;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+  width: 18px;
+}
+.btn .code-mark {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.btn.is-sm {
+  font-size: 14px;
+  height: 38px;
+  padding: 0 14px;
+}
+.btn.is-form {
+  --lift: 3px;
+  border-radius: var(--r-field);
+  height: var(--field-h);
+}
+.btn.is-lg {
+  border-radius: 16px;
+  font-size: 16px;
+  height: 52px;
+}
+.btn.is-xl {
+  --lift: 5px;
+  border-radius: 16px;
+  font-size: 17px;
+  height: 56px;
+}
+.btn.is-xl svg {
+  height: 22px;
+  width: 22px;
+}
+.btn.is-block {
+  width: 100%;
+}
+.dense .btn {
+  border-radius: var(--control-radius);
+  font-size: var(--text-sm);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+}
+
+.btn.is-primary {
+  --ledge: var(--accent-press);
+  --lift: 3px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn.is-primary.is-form,
+.btn.is-primary.is-lg {
+  --lift: 4px;
+}
+.btn.is-primary:hover {
+  background: color-mix(in oklch, var(--accent) 90%, var(--ink));
+  color: var(--on-accent);
+}
+.btn.is-outline {
+  --lift: 0px;
+  background: transparent;
+  border-color: var(--edge-strong);
+}
+.btn.is-outline:hover {
+  background: var(--fill);
+}
+.btn.is-quiet {
+  --lift: 0px;
+  background: none;
+  border-color: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 12px;
+}
+.btn.is-quiet:hover {
+  background: var(--surface-2);
+}
+.btn.is-link {
+  --lift: 0px;
+  background: none;
+  border-color: transparent;
+  color: var(--accent);
+  font-size: 14px;
+  padding: 0 4px;
+}
+.btn.is-danger {
+  --ledge: var(--wrong-ink);
+  --lift: 3px;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+.btn.is-danger:hover {
+  background: var(--danger-hover);
+  color: var(--on-danger);
+}
+.btn.is-danger-soft {
+  --lift: 0px;
+  border-color: var(--wrong-tint);
+  color: var(--wrong-ink);
+}
+.btn.is-danger-soft:hover {
+  background: var(--wrong-tint);
+  color: var(--wrong-ink);
+}
+.btn.is-ink {
+  --ledge: #000;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.btn.is-ink:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+  color: var(--bg);
+}
+.btn.is-ink svg {
+  fill: currentColor;
+  stroke: none;
+}
+.btn:disabled {
+  background: var(--surface-2);
+  border-color: var(--surface-2);
+  box-shadow: none;
+  color: var(--ink-3);
+  cursor: default;
+  opacity: 1;
+  transform: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* A chip is a small key: a 2px ledge it sinks onto when pressed. */
+.chip {
+  align-items: center;
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 0 var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    box-shadow var(--press-duration) var(--ease),
+    transform var(--press-duration) var(--ease);
+  white-space: nowrap;
+}
+.chip:hover,
+.chip[aria-current="page"] {
+  background: var(--accent-tint);
+  color: var(--accent-press);
+}
+.chip:active {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transform: translateY(2px);
+}
+.chip.is-all {
+  background: var(--accent-tint);
+  box-shadow: none;
+  color: var(--accent);
+  font-weight: var(--weight-heavy);
+}
+.chip.is-all:active {
+  transform: scale(0.96);
+}
+.chip.is-quiet {
+  color: var(--ink-2);
+}

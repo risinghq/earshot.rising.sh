@@ -37,7 +37,7 @@ const googleIcon = (
 export function SignInButtons({ next }: { next: string }) {
   return (
     <div class="sign-in-buttons">
-      <a class="btn is-ink is-lg is-block" href={providerHref("github", next)}>
+      <a class="btn is-ink is-xl is-block" href={providerHref("github", next)}>
         {githubIcon}
         Sign in with GitHub
       </a>

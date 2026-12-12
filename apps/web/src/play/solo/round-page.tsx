@@ -1,5 +1,5 @@
 import { ScriptTag } from "../../ui/assets";
-import { PillButton } from "../../ui/pill";
+import { Button } from "../../ui/button";
 import { ClipPlayer } from "../../ui/player";
 import { Page } from "../../ui/shell";
 import {
@@ -45,9 +45,9 @@ function reportForm(result: ShownSong, categorySlug: string, back: string) {
           <option value="wrong_title">Wrong title</option>
           <option value="other">Other</option>
         </select>
-        <PillButton small type="submit">
+        <Button size="sm" type="submit">
           Send report
-        </PillButton>
+        </Button>
       </form>
     </details>
   );
@@ -199,9 +199,9 @@ export function questionPage(
                 />
               </div>
               <div>
-                <PillButton variant="primary" type="submit">
+                <Button variant="primary" type="submit">
                   Guess
-                </PillButton>
+                </Button>
               </div>
             </form>
           )}
@@ -356,9 +356,9 @@ export function revealPage(
                 action={`/play/${game.id}/next`}
                 data-solo
               >
-                <PillButton
+                <Button
                   variant="primary"
-                  large
+                  size="lg"
                   type="submit"
                   id="continue-button"
                 >
@@ -366,7 +366,7 @@ export function revealPage(
                   <kbd class="sheet-kbd" aria-hidden="true">
                     Enter
                   </kbd>
-                </PillButton>
+                </Button>
               </form>
             </div>
           </div>

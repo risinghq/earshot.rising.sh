@@ -343,7 +343,7 @@ function ManageGroup({ data, error }: { data: GroupPageData; error?: string }) {
           action={`/groups/${group.id}/leave`}
         >
           <span class="is-wide">Your plays stop feeding this blend.</span>
-          <button class="btn is-leave">Leave the group</button>
+          <button class="btn is-danger-soft">Leave the group</button>
         </form>
       </div>
     </details>

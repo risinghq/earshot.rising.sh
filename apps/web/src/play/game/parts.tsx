@@ -122,10 +122,10 @@ export function quitDialog(back: string = "/") {
       <h2 id="quit-title">Leave the game?</h2>
       <p class="meta">Your progress in this game is lost.</p>
       <form method="dialog" class="quit-actions">
-        <a class="pill ghost" href={back}>
+        <a class="btn is-quiet" href={back}>
           Quit
         </a>
-        <button class="pill primary" type="submit" autofocus>
+        <button class="btn is-primary" type="submit" autofocus>
           Keep playing
         </button>
       </form>

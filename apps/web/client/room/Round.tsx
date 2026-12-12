@@ -139,7 +139,7 @@ function Typed(props: { room: Room; reveal: Reveal | undefined }) {
           />
         </div>
         <div>
-          <button class="pill primary" type="submit">
+          <button class="btn is-primary" type="submit">
             Guess
           </button>
         </div>

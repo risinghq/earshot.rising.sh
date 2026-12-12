@@ -16,8 +16,7 @@
   .room-kbd {
     color: inherit;
   }
-  .btn:not(.is-primary) .room-kbd,
-  .pill:not(.primary) .room-kbd {
+  .btn:not(.is-primary) .room-kbd {
     background: var(--surface-2);
   }
   .room-mode {

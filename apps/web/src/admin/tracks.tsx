@@ -6,7 +6,7 @@ import type { Env } from "../env";
 import { eraLabel } from "../play/catalog/eras";
 import { saveTrackAnswer, setTrackBan } from "../play/catalog/edit";
 import { notFoundPage } from "../ui/not-found";
-import { PillButton } from "../ui/pill";
+import { Button } from "../ui/button";
 import { type AdminCategory, decadeChoices, findCategory } from "./categories";
 import {
   adminPage,
@@ -123,9 +123,9 @@ function tracksPage(
             </option>
           ))}
         </select>
-        <PillButton variant="primary" small type="submit">
+        <Button variant="primary" size="sm" type="submit">
           Filter
-        </PillButton>
+        </Button>
         <small class="toolbar-count">
           {tracks.length} {tracks.length === 1 ? "track" : "tracks"}
         </small>
@@ -205,9 +205,9 @@ function tracksPage(
                       value={track.answerYear ?? ""}
                     />
                   </span>
-                  <PillButton variant="primary" small type="submit">
+                  <Button variant="primary" size="sm" type="submit">
                     Save
-                  </PillButton>
+                  </Button>
                 </form>
                 <form
                   method="post"
@@ -238,12 +238,12 @@ function tracksPage(
                       />
                     </span>
                   )}
-                  <PillButton
-                    variant={track.bannedAt === null ? "danger" : "ghost"}
-                    small
+                  <Button
+                    variant={track.bannedAt === null ? "danger-soft" : "quiet"}
+                    size="sm"
                   >
                     {track.bannedAt === null ? "Ban" : "Unban"}
-                  </PillButton>
+                  </Button>
                 </form>
               </div>
             </details>

@@ -76,12 +76,12 @@
   order: -1;
   padding-inline: 20px;
 }
-.results-actions form .pill,
-.results-actions > .pill {
+.results-actions form .btn,
+.results-actions > .btn {
   border-radius: 16px;
-  min-height: 56px;
+  height: 56px;
 }
-.results-actions form .pill {
+.results-actions form .btn {
   width: 100%;
 }
 .results-card h2 {
@@ -199,9 +199,9 @@
   .results-actions > a {
     order: 0;
   }
-  .results-actions form .pill,
-  .results-actions > .pill {
-    min-height: 60px;
+  .results-actions form .btn,
+  .results-actions > .btn {
+    height: 60px;
   }
   .results-card {
     background: var(--surface);

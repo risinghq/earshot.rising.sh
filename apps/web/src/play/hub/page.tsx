@@ -341,7 +341,7 @@ export function hubPage({
                 </fieldset>
               )}
               <noscript>
-                <button class="pill" type="submit">
+                <button class="btn" type="submit">
                   Apply
                 </button>
               </noscript>
@@ -401,7 +401,7 @@ export function hubPage({
                     aria-labelledby="artist-title"
                     required
                   />
-                  <button class="pill ink" type="submit">
+                  <button class="btn is-ink" type="submit">
                     Search
                   </button>
                 </form>

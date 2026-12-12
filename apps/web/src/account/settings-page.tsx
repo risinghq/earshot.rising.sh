@@ -74,7 +74,7 @@ function RemoveSource({ source }: { source: SourceInfo }) {
       <p>Removing it deletes the plays it brought.</p>
       <form method="post" action="/settings/sources/remove" class="inline">
         <input type="hidden" name="id" value={source.id} />
-        <button class="btn is-sm is-leave">
+        <button class="btn is-sm is-danger-soft">
           Remove {sourceNames[source.kind] ?? source.kind}
         </button>
       </form>
