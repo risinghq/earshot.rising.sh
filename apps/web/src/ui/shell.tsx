@@ -1,4 +1,5 @@
 import type { Child } from "hono/jsx";
+import { canonicalOrigin } from "../platform/host";
 import type { SignedInUser } from "../platform/session";
 import { fontUrl, ScriptTag, Styles, type Style } from "./assets";
 import { Monogram } from "./person";
@@ -7,6 +8,10 @@ export type NavSection = "play" | "board" | "groups";
 
 interface PageOptions {
   title: string;
+  // A public page that search engines should list gives both. A page behind
+  // a query string or a sign-in gives neither.
+  description?: string;
+  canonicalPath?: string;
   head?: Child;
   user?: SignedInUser | null;
   nav?: NavSection;
@@ -95,6 +100,8 @@ export const soundMark = (
 
 export function Page({
   title,
+  description,
+  canonicalPath,
   head,
   user,
   nav,
@@ -159,6 +166,12 @@ export function Page({
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
+        {description !== undefined && (
+          <meta name="description" content={description} />
+        )}
+        {canonicalPath !== undefined && (
+          <link rel="canonical" href={`${canonicalOrigin}${canonicalPath}`} />
+        )}
         {head}
         <link
           rel="preload"

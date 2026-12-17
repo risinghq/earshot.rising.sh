@@ -242,6 +242,9 @@ export function hubPage({
   const charts = categories.filter(isChart).sort(byChartOrder);
   return Page({
     title: room === undefined ? "Guess the song" : "Next category",
+    description:
+      "Hear ten short clips and guess the song. Play solo or with friends, climb the points board and pick any artist or genre.",
+    canonicalPath: room === undefined ? "/" : undefined,
     user,
     nav: "play",
     bodyClass: "hub",

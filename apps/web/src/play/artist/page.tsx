@@ -124,6 +124,9 @@ export function artistsPage(
 ) {
   return Page({
     title: "Find an artist · Guess the song",
+    description:
+      "Search for an artist and play Guess the song with their tracks.",
+    canonicalPath: "/play/artists",
     user,
     children: (
       <>

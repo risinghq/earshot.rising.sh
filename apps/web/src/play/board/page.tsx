@@ -278,6 +278,9 @@ export function boardPage(
   const more = rest.slice(rowsShown - podiumShown);
   return Page({
     title: "Points board · Guess the song",
+    description:
+      "Total points from finished Guess the song games, by week, month and all time.",
+    canonicalPath: "/play/board",
     user,
     nav: "board",
     children: (
