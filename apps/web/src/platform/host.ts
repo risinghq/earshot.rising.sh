@@ -1,7 +1,7 @@
 import { createMiddleware } from "hono/factory";
 
 const legacyHost = "music.rising.sh";
-const canonicalOrigin = "https://earshot.rising.sh";
+export const canonicalOrigin = "https://earshot.rising.sh";
 
 // Machine traffic keeps working on the old host with no redirect: the JSON
 // API and upload endpoint, the scrobbler routes, the sign-in callbacks, the
