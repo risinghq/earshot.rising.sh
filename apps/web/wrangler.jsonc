@@ -7,7 +7,7 @@
   "observability": {
     "enabled": true,
     "redact_query_string": true,
-    "issues": { "enabled": true }
+    "issues": { "enabled": true },
   },
   "vars": {
     // Numeric GitHub ids, comma separated. Filled in per deployment.
