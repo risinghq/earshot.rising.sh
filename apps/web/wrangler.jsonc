@@ -4,6 +4,11 @@
   "compatibility_date": "2026-11-12",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": { "enabled": true }
+  },
   "vars": {
     // Numeric GitHub ids, comma separated. Filled in per deployment.
     "ADMIN_GITHUB_IDS": "20960328",
